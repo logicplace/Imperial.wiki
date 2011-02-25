@@ -39,7 +39,7 @@ Optional. Must be true to import. (default: true)
 ## bg
 Optional. Background color. (default: white)
 
-##
+## 
 [[Transformations]] apply to this struct.
 
 # Substructs
