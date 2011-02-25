@@ -11,7 +11,7 @@ The syntax is:
         _key_: _data_
     }
 
-_TYPE_ is the struct type. It can be one of the [[standard|Standard]] types or from the module you're using.
+_TYPE_ is the struct type. It can be one of the [[standard|Standard]] types or from the module you're using. Note that all types will be all lowercase as a stylistic standard.
 
 _NAME_ is the struct name. If you ever must [[reference|Reference]] this instance, you will do it by this name. However, the name is not required. If the name is omitted, it will be automatically named by a combination of its type and a 0-based index of which occurrence of this type of struct it is in the document.
 
