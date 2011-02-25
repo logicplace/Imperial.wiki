@@ -1,4 +1,4 @@
-Intended to contain a map of tiles that are related or form one image or something. **tilemap3* is an alias of this.
+Intended to contain a map of tiles that are related or form one image or something. **tilemap3** is an alias of this.
 
 # Keys
 ## base
