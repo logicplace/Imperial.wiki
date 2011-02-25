@@ -1,0 +1,1 @@
+String type for internal Pokemon mini game names. What's shown in the save file manager. Converts between that and UTF-8.
