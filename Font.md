@@ -19,4 +19,4 @@ Optional. How to vertically align characters when printing. Can be **base** (def
 # Substructs
 * [[Charset]]
 * [[Chars]]
-* [[Char]]
+* [[Char]] 
