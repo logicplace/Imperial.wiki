@@ -10,11 +10,11 @@ When you transpose an image, it will work oppositely based on whether importing 
 3. Flip
 
 # Keys
+## rotate
+Optional. Rotate N*90 degrees. (Default: 0)
+
 ## mirror
-Optional. Mirror the entry horizontally after typesetting. (default: false)
+Optional. Mirror the image horizontally. (Default: false)
 
 ## flip
-Optional. Mirror the entry horizontally after typesetting. (default: false)
-
-## rotate
-Optional. Mirror the entry horizontally after typesetting. (default: false)
+Optional. Flip the image vertically. (Default: false)
