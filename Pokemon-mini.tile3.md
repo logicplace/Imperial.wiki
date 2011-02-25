@@ -1,4 +1,4 @@
-Defines a three color tile or set of three color tiles to be managed. **tile3s** is an alias of this. Can be a substruct of [[tilemap|Pokemon-mini.tilemap]].
+Defines a three colour tile or set of three colour tiles to be managed. **tile3s** is an alias of this. Can be a substruct of [[tilemap|Pokemon-mini.tilemap]].
 
 # Keys
 ## 
