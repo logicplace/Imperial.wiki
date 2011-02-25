@@ -14,7 +14,7 @@ Base of second set of tiles (these are composited to make gray). Used for tile3/
 File to export graphics to/import graphics from.
 
 ## dimensions
-[Width,Height]
+[Width,Height] in number of sprites.
 
 ## map
 Uniheritable. List of tiles by ID, shorthand for lots of tile structs. You can use x to draw a black square, eg: [0,1,2,x,5,6,10] or i to skip over the tile entirely.
@@ -41,7 +41,7 @@ Optional. Import this section into the ROM. (Default: true)
 [[Transformations]] apply to this struct.
 
 # Substructs
-* [[Tile]]
-* [[Tiles]]
-* [[Tile3]]
-* [[Tile3s]]
+* [[Tile|Pokemon mini.tile]]
+* [[Tiles|Pokemon mini.tile]]
+* [[Tile3|Pokemon mini.tile3]]
+* [[Tile3s|Pokemon mini.tile3]]
