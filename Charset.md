@@ -4,10 +4,11 @@ If being used on its own, you must define all the non-optional keys. Otherwise, 
 
 # Keys
 ## set
-Character set that is in this font. (default: " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~")
+Character set that is in this font. (default: " !"#$%&'()\*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]&#94;\_\`abcdefghijklmnopqrstuvwxyz{|}~")
 
 ## dimensions
 Dimensions of each character.
+
 ## spacing
 Optional. Space between each character in the image. (default: 0)
 
