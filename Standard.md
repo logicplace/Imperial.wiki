@@ -6,4 +6,8 @@ This is the standard library for Graphics Exchanger.
 # Defined Structs
 * [[Data]]
 * [[Font]]
+* [[Charset]]
+* [[Chars]]
+* [[Char]]
 * [[Typeset]]
+* [[Text]]
