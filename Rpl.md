@@ -21,12 +21,15 @@ _data_ is the data associated with the given key name. What type of data this ca
 
 # Basic data types
 Internally, there are only a few basic data types.
+
 * [[Number]]
 * [[String]]
 * [[List]]
 
 # Interpreted basic data types
 These are types that are used in the RPL by the writer, but are regarded as a different type in the system
+
+* [[Hexnum]] - Regarded as number
 * [[Range]] - Regarded as list
 * [[Reference]] - Regarded as the type it references
 
