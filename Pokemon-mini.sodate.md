@@ -1,0 +1,1 @@
+String type of the text from Sodateyasan Mini. Converts between that and UTF-8.
