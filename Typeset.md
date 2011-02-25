@@ -1,5 +1,9 @@
 Used for setting text into an image dynamically. Note that typesetting only works on importing.
 
+Using both types of paddings will use the sums of both.
+
+Left/right padding and top/bottom padding cancel each other out.
+
 # Keys
 ## font
 Optional. Font to use, by name. (default: font0)
