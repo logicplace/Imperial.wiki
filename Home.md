@@ -8,6 +8,8 @@ Starting with git at v7 only. :( I'm not too used to using version control, but 
 
 If you'd like to learn more about the [[rpl|Rpl]] spec, [[click here|Rpl]].
 
+If you link gfxchgr in /bin or something, you can set the environment variable GFXCHGR_DIR to the path where its resources are.
+
 # Modules
 * [[Standard]]
 * [[Pokemon mini]]
