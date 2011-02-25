@@ -14,7 +14,7 @@ Optional. Spacing between characters (pixels) when writing. (default: 0)
 Optional. Negative spacing between characters when writing. (default: 0)
 
 ## vertical
-Optional. How to vertically align characters when printing. Can be **base** (default), **top**, **middle (unimplemented), or **bottom**
+Optional. How to vertically align characters when printing. Can be **base** (default), **top**, **middle** (unimplemented), or **bottom**
 
 # Substructs
 * [[Charset]]
