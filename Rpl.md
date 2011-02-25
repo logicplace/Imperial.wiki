@@ -37,3 +37,5 @@ These are types that are used in the RPL by the writer, but are regarded as a di
 * [[Color]]
 
 For other types, see the respective modules.
+
+Also see the [[symbols]].
