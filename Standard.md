@@ -11,4 +11,4 @@ This is the standard library for Graphics Exchanger.
 * [[Char]]
 * [[Typeset]]
 * [[Text]]
-* [[Static]]
+* [[Static]] 
