@@ -1,1 +1,0 @@
-String type that represents Puzzle Collection 2's pokedex names. Converts encoding between that and UTF-8.

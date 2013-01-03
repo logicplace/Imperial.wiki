@@ -1,1 +1,0 @@
-A decimal integer, represented by just numbers. Example: `123`
