@@ -93,7 +93,6 @@ list: [
 There are a few base-level structs: [[RPL (struct)|RPL]], [[ROM]], and [[static]]. See their pages for more information. These are always available.
 
 = See also =
-* [[Reference]]
-* [[Category:Libraries|List of Libraries]]
+* [[Category:Library|List of Libraries]]
 
 <blockquote>Categories: [[Category:RPL|RPL]]</blockquote>
