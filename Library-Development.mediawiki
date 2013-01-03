@@ -1,0 +1,28 @@
+= Why make a library? =
+The first, most important thing about making a library is to know if it's necessary or not. Please first study [[RPL]] to be familiar with the language before implementing anything. If you have questions about consistency or anything please feel free to contact me. Preferably via an issue report or a message here, I don't check my email listed here.
+
+The biggest reason to make a library is because you want to handle the standard parts of a console. For instance if the console has standard ways of representing certain resources, like graphics. Generally speaking, you will not want to implement things in libraries that are only relevant to one or two games. RPL supports methods for implementing complex structures itself, so authors working on a specific game may write those themselves.
+
+However for common resources, it can be much faster to write the RPL and much faster to process it when a library implements them.
+
+The second reason to implement a library is simply for complicated things that RPL cannot handle on its own. For instance, you might notice that I made the table struct its own library instead of including it in the std library. My reasoning being that it is a rather complex library that will not be used very often. Complex in the sense that it would be impossible to gracefully handle such a system without that library. I do hold beauty as an important standard, after all!
+
+= What can a library do? =
+Libraries can implement custom struct types, custom data types, and alter/extend the ROM struct (soon). The final ability is the reason why there is a separate struct for importing libraries.
+
+Custom struct types are directly used by the user, as they indicate the struct type while defining their structs. This is in contrast to custom data types, which are used on a level that is basically unknown to the RPL author. This should imply that libraries do not have any control over the syntax of RPL, directly. There is a certain level of ability for custom syntax that will be discussed later.
+
+You may wonder what custom types are good for if the RPL author isn't particularly aware of them. Primarily, custom types make your job easier. They handle interpreting and un/serializing the data specifically so that the structs only have to deal with how Python regards the data. Also, std's data struct can reference them in the type field, allowing you to extend that functionality. A common example might be for standard text encodings.
+
+= Getting started =
+# [[Basic form]]
+# [[Basics of creating a custom struct]]
+# [[Basics of creating a custom type]]
+# [[Basics of shares]]
+# [[Specifics of custom data structs]]
+# [[Specifics of custom graphic structs]]
+
+= See also =
+* [[Code reference]]
+
+[[Category:Library development]]
