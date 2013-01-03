@@ -25,4 +25,4 @@ You may wonder what custom types are good for if the RPL author isn't particular
 = See also =
 * [[Code reference]]
 
-[[Category:Library development]]
+<blockquote>Categories: [[Category:Library development|Library development]]</blockquote>

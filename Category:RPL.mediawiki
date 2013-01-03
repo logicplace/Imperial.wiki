@@ -1,2 +1,4 @@
 <!-- THIS IS AUTOMATICALLY GENERATED, DO NOT EDIT -->
-<table><tr><td><h3>R</h3><ul><li>[[RPL]]</li></ul></td><td></td><td></td></tr></table>
+<table><tr><td><h3>R</h3><ul><li>[[RPL]]</li></ul></td></tr></table>
+
+<blockquote>Categories: [[Special:Categories|Categories]]</blockquote>
