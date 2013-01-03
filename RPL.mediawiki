@@ -152,4 +152,4 @@ See [https://github.com/logicplace/Imperial/blob/master/tests/rpls/defs.rpl this
 = See also =
 * [[Reference]]
 
-<blockquote>Categories: [[Category:RPL||||||RPL]]</blockquote>
+<blockquote>Categories: [[Category:RPL|RPL]]</blockquote>
