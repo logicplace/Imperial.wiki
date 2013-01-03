@@ -26,4 +26,4 @@ optional arguments:
   -ddefaulted DDEFAULTED
                         Second string to write. (default: hi)</pre>
 
-[[Category:RPL]] [[Category:Struct]]
+<blockquote>Categories: [[Category:RPL|RPL]] | [[Category:Struct|Struct]]</blockquote>

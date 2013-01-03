@@ -30,4 +30,4 @@ hello and hi now effectively contain the same value.
 
 '''back''' is a reference to what referenced this struct. This is very complicated and not fully implemented. You may prepend '''w''' to the beginning to go back further. ie. wback is "way back", wwback is "way, way back", and so on.
 
-[[Category:RPL]]
+<blockquote>Categories: [[Category:RPL|RPL]]</blockquote>

@@ -4,4 +4,4 @@ The static by the name of '''Defs''' has a special function in that its contents
 
 See [https://github.com/logicplace/Imperial/blob/master/tests/rpls/defs.rpl this] for an example.
 
-[[Category:RPL]] [[Category:Struct]]
+<blockquote>Categories: [[Category:RPL|RPL]] | [[Category:Struct|Struct]]</blockquote>

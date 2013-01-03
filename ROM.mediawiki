@@ -18,4 +18,4 @@ Using the form [text, address] check the given text against the data specified a
 
 See [https://github.com/logicplace/Imperial/blob/master/tests/rpls/rom.rpl this] for an example.
 
-[[Category:RPL]] [[Category:Struct]]
+<blockquote>Categories: [[Category:RPL|RPL]] | [[Category:Struct|Struct]]</blockquote>
