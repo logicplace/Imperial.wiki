@@ -1,2 +1,2 @@
 <!-- THIS IS AUTOMATICALLY GENERATED, DO NOT EDIT -->
-<table><tr><td><h3>L</h3><ul><li>[[Library development]]</li></ul><h3>R</h3><ul><li>[[RPL]]</li></ul><h3>S</h3><ul><li>[[Struct]]</li></ul></td></tr></table>
+<table><tr><td><h3>L</h3><ul><li>[[Category:Library development]]</li></ul><h3>R</h3><ul><li>[[Category:RPL]]</li></ul><h3>S</h3><ul><li>[[Category:Struct]]</li></ul></td></tr></table>
