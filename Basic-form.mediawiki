@@ -39,7 +39,8 @@ If you're submitting patches to my code, you must use my somewhat nonstandard co
 
 However, for your own files, even libraries that you want to submit to this repo, you may use whatever style you want as long as it's well-written.
 
+<center>
 = Series =
-<blockquote>Basic form --&gt; [[Basics of creating a custom struct]]</blockquote>
+Basic form --&gt; [[Basics of creating a custom struct]]</center>
 
 <blockquote>Categories: [[Category:Library development|Library development]]</blockquote>
