@@ -42,4 +42,4 @@ However, for your own files, even libraries that you want to submit to this repo
 = Series =
 <blockquote>Basic form --&gt; [[Basics of creating a custom struct]]</blockquote>
 
-[[Category:Library development]]
+<blockquote>Categories: [[Category:Library development|Library development]]</blockquote>
