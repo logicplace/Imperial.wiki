@@ -1,0 +1,45 @@
+= License =
+Any library that wants to be listed in this repository must accept the GPL license it's under. You can do this by including the GPL snippit at the top of your file.
+<pre>#
+# Copyright (C) YEAR YOUR NAME <EMAIL>
+#
+# This file is part of Imperial Exchange.
+#
+# Imperial Exchange is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# Imperial Exchange is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with Imperial Exchange.  If not, see <http://www.gnu.org/licenses/>.
+#</pre>
+Of course, you'll notice I don't put my email. This is for two reasons: spambots crawl these things, and all emails to my domain go to me anyway, even if I don't read them all. In the end, contact info through my website is likely the best way to reach me. If you do wish to put a website instead of an email, use surrounding parenthesis instead.
+
+= Required functions =
+The most important parts of a library is the registration and the help. These are implemented by two functions defined in the library, preferably at the top.
+
+When a library is imported, the system calls the '''register''' function. This function is then able to register the structs and types it defines so that they are available to the system. Similarly, it is capable of unregistering structs as well. When possible, this is also where one will perform changes to the ROM structure. The function names are rather expected:
+<pre>def register(rpl):
+	rpl.registerStruct(MyStruct)
+
+	rpl.registerType(MyType)</pre>
+
+
+The command line can request help documentation for a library or certain structs in a library. It's important for users to have a summary on hand that that are able to quickly reference. The definition is:
+<pre>def printHelp(moreInfo=[]):</pre>
+I recommend following the formula that if moreInfo is empty, you should print the library information and a list of contents. Then if it contains struct or type names, only print the help for those requested. A function called '''genericHelp''' in '''helper''' is provided for your convenience. (This function will likely be undergoing some redesign soon so I will document it later.)
+
+= Code style =
+If you're submitting patches to my code, you must use my somewhat nonstandard coding style. The #ends are for personal readability as I can't follow whitespace well. I use tabs and same line brackets as well. I'm sure you all hate me now.
+
+However, for your own files, even libraries that you want to submit to this repo, you may use whatever style you want as long as it's well-written.
+
+= Series =
+<blockquote>Basic form --&gt; [[Basics of creating a custom struct]]</blockquote>
+
+[[Category:Library development]]
