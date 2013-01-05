@@ -92,8 +92,13 @@ list: [
 = Basic structs =
 There are a few base-level structs: [[RPL (struct)|RPL]], [[ROM]], and [[static]]. See their pages for more information. These are always available.
 
+= Getting Started =
+Once you understand the above, we can move on to applying that knowledge while learning about the rest of the system. For a simple reference, you may browse the available libraries to learn about their content. Starting with the std library would likely be best. Or if you prefer the interactive tutorial method, I will take you through several applications and the logic used in their creation.
+# [[Translating Puzzle Collection 2]]
+# Coming soon: [[Hacking Wakfu]]
+
 = See also =
-* [[Category:Library|List of Libraries]]
 * [[Reference]]
+* [[Category:Library|List of Libraries]]
 
 <blockquote>Categories: [[Category:RPL|RPL]]</blockquote>
