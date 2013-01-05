@@ -21,6 +21,7 @@ You may wonder what custom types are good for if the RPL author isn't particular
 # [[Basics of shares]]
 # [[Specifics of custom data structs]]
 # [[Specifics of custom graphic structs]]
+* Interactive tutorial: [[Making typeset]]
 
 = See also =
 * [[Code reference]]
