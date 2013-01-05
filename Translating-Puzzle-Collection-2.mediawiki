@@ -1,0 +1,39 @@
+In the days of olde, when Imperial was called Graphics Exchanger and was a poorly written heap of mishmash, this project was written for this very purpose. A friend of mine, [https://twitter.com/MstrBlinky MrBlinky], decided to begin working on translating ポケモンそだてやさんミニ (Pokémon Breeder mini) for the [http://en.wikipedia.org/wiki/Pok%C3%A9mon_mini Pokémon mini]. I had previously aspired to do so myself, but was a terrible hacker when I attempted. By this time, I was better about this stuff, and we ended up engaging this process together. However, I didn't know Japanese at the time (maybe pre-school level anyway), and he never did. Quickly, we skipped it while looking for a translator and moved on to a much simpler game that I was capable of translating, ポケモンパズルコレクションVol.2 (Puzzle Collection 2). Prior to partway into PC2, we had been fumbling with custom tools to modify the graphics and data structures. It wasn't bad or anything, but it wasn't good either. From the vision of a better tomorrow, scraped from the remains a PokéDex modifier, I slapped together what founded Imperial and we began to work with that instead. As needs arose, I would implement them. Of course this methodology begets horrible messes. Therefore, after finishing this game (and well, most of the games) I decided to redo it and create what it is today.
+
+It would be a huge lie to say I even did most of the hacking work on this game, but I know how it was done and I did do some of it, so I have no problem writing a tutorial with it. As another note, this was written for the old version, so I will be updating the patch source as I go along. Fun, fun!
+
+This will probably be a very massive tutorial, and if you have no experience with hacking I'm not really sure why you'd be reading this anyway. Nonetheless, it's difficult for me to point out what may be for beginners entirely and what may not be, so let's hit the ground running, shall we? I will attempt to split it up effectively. If you are in fact new to hacking, and want to get into ROM hacking and you're here because your idol said this tool is awesome, you may start with the prequel to this tutorial: [[Reversing Puzzle Collection 2]]
+
+= Graphics editing =
+Graphics are arguably the simplest thing to understand. They're predictable and lack complex forms. You may not understand graphical design or any of that fancy mumbo jumbo, but in terms of RPL, it is likely the simplest you can get. This is primarily because the [[min]] library provides structs to handle the formats for us and all we have to type in are offsets and sizing.
+
+However, a plot twist! Title screens and such were "compressed" so that repeated tiles weren't stored. Because this was annoying for translation, Mr. Blinky hacked all of screen pointers and maps to allow us to use uncompressed screens. Handling this properly is a fairly advanced matter, and will be discussed after the data structs. For now, let's focus on the graphics that did not have to do this.
+
+No reverse engineering needed, just use a graphics tool to scan the ROM for graphics you want manually. They're small games, who cares! You can grab the color_mapper from [https://code.google.com/p/pokemini/ PokeMini]. So, assuming you did that, let's take a look at some of the menu.
+
+There are three options on the main menu, selectable with left and right. They are ゲームスタート (Game Start), せってい (Options), ミニずかん (MiniDex). This isn't a Japanese tutorial so I'll spare you the literal meanings. And for a jump start, set color_mapper to sprite mode and jump to their addresses, which are $027500, $027640, and $027780, respectively.
+
+You'll notice there are two sprites for each entry. Can you spot why? It's the arrows! The ends of each entry are represented twice, one for each arrow position. Now, we need to write the RPL to export these. So let's go over what we know. There are two two-color sprites each, we know the base address, and the dimensions are 3x1 and 2x1 for those sprites. Simple! Standard, you might say! And the best thing about standards is that they share properties, and we can represent that in RPL. There is a decision we can make here, of whether we want to export these to separate files or to one file. Since I have a nice graphics editor with grids, I would opt to just shoving it all in one file, it's easier.
+<pre>spritemap MainMenuOptions {
+	# Save images here.
+	file: main/menu_options.png
+	# These are the dimensions of the whole image. Max width is 3, and there are 6 entries of 1 sprite high each.
+	dimensions: [3, 6]
+	# Map is a list that translates index in the file to a location on the resulting image.
+	# This is what it looks like written out, so you can see where it places the entries, visually.
+	# Note that 'x' means that nothing goes in that slot.
+	map: [
+		 0,  1,  2 # The numbers refer to the index in the binary.
+		 3,  4,  x # They're read left to right.
+		 5,  6,  7 # Its position in this list determines where it goes on the png.
+		 8,  9,  x # This is, by default, in LRUD form. (left to right, up to down)
+		10, 11, 12 # So that the first entry is the upper left corner, and each subsequent
+		13, 14,  x # entry is placed to the right of the last, wrapping at the end of a row.
+	]
+	# Though when accustomed to RPL, one might reduce this to a range instead.
+	map: 0-4:x:5-9:x:10-14:x
+}</pre>
+
+Now we can export these sprites for editing.
+
+[[Category:RPL]] [[Category:Tutorial]]
