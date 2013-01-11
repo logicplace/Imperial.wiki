@@ -1,0 +1,17 @@
+<font color="red">'''''Warning: This tutorial is currently in progress'''''</font>
+Typesetting is the process of formatting and setting text on an image. This is typically done manually so that one can add artistic flair. However, in games, there are often times where one may not want to bother because that text is very standardized and inartistic; simply a font slapped on an image. This is what the typeset struct aspires to simplify.
+
+With that in mind, we need to begin the design process. Everyone has their own ways of designing things. Personally, I just imagine things this small in an instant and start going at it. Regardless, I will describe it more formally.
+
+= Design =
+First we'll start by looking at what [http://www.pythonware.com/library/pil/ PIL] supports in regards to this, since that's the imaging library Imperial uses. This essentially entails the ImageFont and ImageDraw modules to load and draw text. It handles pil fonts and anything supported by the [http://www.freetype.org/freetype2/index.html FreeType] library.
+
+Historically, Imperial's typesetting only supported slicing a bitmap into a font to draw with. I, of course, want to reimplement this as well.
+
+We want fonts to be reusable, so that a person may define several typeset structs without having to recreate a bitmap font or using inheritance (which would be a bit inefficient for this). So of course, there will be a separate font struct.
+
+Putting this all together, we get something like this:
+<font color="red">'''''Image coming soon.'''''</font>
+
+= Skeleton =
+<font color="red">'''''Coming soon.'''''</font>
