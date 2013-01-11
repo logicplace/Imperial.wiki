@@ -1,4 +1,5 @@
 <font color="red">'''''Warning: This tutorial is currently in progress'''''</font>
+
 Typesetting is the process of formatting and setting text on an image. This is typically done manually so that one can add artistic flair. However, in games, there are often times where one may not want to bother because that text is very standardized and inartistic; simply a font slapped on an image. This is what the typeset struct aspires to simplify.
 
 With that in mind, we need to begin the design process. Everyone has their own ways of designing things. Personally, I just imagine things this small in an instant and start going at it. Regardless, I will describe it more formally.
@@ -15,3 +16,5 @@ Putting this all together, we get something like this:
 
 = Skeleton =
 <font color="red">'''''Coming soon.'''''</font>
+
+[[Category:Library development]] [[Category:Tutorial]]
