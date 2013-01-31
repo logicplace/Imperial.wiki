@@ -12,7 +12,7 @@ Historically, Imperial's typesetting only supported slicing a bitmap into a font
 We want fonts to be reusable, so that a person may define several typeset structs without having to recreate a bitmap font or using inheritance (which would be a bit inefficient for this). So of course, there will be a separate font struct.
 
 Putting this all together, we get something like this:
-<font color="red">'''''Image coming soon.'''''</font>
+<img src="http://i49.tinypic.com/j90l5y.jpg"/>
 
 = Skeleton =
 <font color="red">'''''Coming soon.'''''</font>
