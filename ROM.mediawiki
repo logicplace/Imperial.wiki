@@ -8,13 +8,13 @@ This struct is for performing verifications on the ROM file you're modifying to 
 
 == crc32 ==
 * This key is optional.
-Perform a CRC32 checksum over the data. There are two forms. With just the checksum, it will check the entire file. Otherwise you can give the address to check from a certain address with <nowiki>[checksum, address]</nowiki> or a certain address range by using a range type in the address field: <nowiki>[checksum, addr1-addr2]</nowiki>. This of course the full absurdities the range type has to offer. To explicitly state a travelling from the beginning or the end, you may use the token b or e, respectively. These may only be on either end of the range. In that respect, b:e is the default range. Subsequently you may also checksum a file backwards with e:b. For a range to a specific address, you may use b:addr, since single letters may only be alone.
+Perform a CRC32 checksum over the data. There are two forms. With just the checksum, it will check the entire file. Otherwise you can give the address to check from a certain address with <nowiki>[checksum, address]</nowiki> or a certain address range by using a range type in the address field: <nowiki>[checksum, addr1-addr2]</nowiki>. This of course allows the full absurdities the range type has to offer. Additionally, to explicitly state a travelling from the beginning or the end, you may use the token b or e, respectively. These may only be on either end of the range. In that respect, b:e is the default range. Subsequently you may also checksum a file backwards with e:b. For a range to a specific address, you may use b:addr, since single letters may only be alone.
 
 See [https://github.com/logicplace/Imperial/blob/master/tests/rpls/rom.rpl this] for an example.
 
 == text ==
 * This key is optional.
-Using the form [text, address] check the given text against the data specified at address. This can be used to check binary as well, by simply using hex escapes in the string.
+Using the form <nowiki>[text, address]</nowiki> check the given text against the data specified at address. This can be used to check binary as well, by simply using hex escapes in the string.
 
 See [https://github.com/logicplace/Imperial/blob/master/tests/rpls/rom.rpl this] for an example.
 
