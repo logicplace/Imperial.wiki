@@ -10,7 +10,7 @@ RPL is a structured key-value system. This means it is not code in and of itself
 	}
 }</pre>
 * Struct types are always lower-case (there are two exceptions), and typically only letters.
-* Struct names are optional and may be whatever you wish that would allow it to be considered a [[#literal|literal]] with the caveats that it must not contain spaces or periods. The convention is for it to begin with a capital letter and be camel cased, however.
+* Struct names are optional and may be whatever you wish that would allow it to be considered a [[#literal|literal]] with the caveats that it must not contain spaces, periods, or at signs. The convention is for it to begin with a capital letter and be camel cased, however.
 * Keys must be lower case letters, optionally followed by numbers. Numbers are not allowed mid-name, and no other characters are allowed. I made this so strict so that they would be easier to remember, and users won't have to remember various conventions (eg. casing, word separation, etc) for different libraries. Allowed keys are specific to the given struct type. Each key may only be defined once per struct.
 * At the parsing level, values can be interpreted in only a few ways, but more types exist. The concept in RPL is that there are only three basic types of data: strings, numbers, and lists. Everything else is based off of these. Keys define what type of data they take, and the data input will be cast to that type (if it is not a basic type).
 * The end-of-line marker is either a newline or a comma. A trailing comma is fine. Therefore, you may also separate entries as follows:
@@ -65,7 +65,7 @@ Let's take this a step at a time. Firstly, there is only one overall list, which
 The other types the parser can interpret directly are [[#literal|literals]], [[#hexnum|hexnums]], and [[#range|ranges]].
 
 == literal ==
-These are essentially unquoted strings. Because of this, they have rather severe limitations. They may not contain any of the following characters: '''<nowiki>{}[],$@"#'</nowiki>''', newlines, or linefeeds. They must also not look like a [[#range|range]] or number. Any preceding or trailing whitespace is ignored. They are allowed to contain spaces, and anything else not mentioned.
+These are essentially unquoted strings. Because of this, they have rather severe limitations. They may not contain any of the following characters: '''<nowiki>{}[],"#'</nowiki>''', newlines, or linefeeds. Also it must not start with any of the characters: '''@$'''. They must also not look like a [[#range|range]] or number. Any preceding or trailing whitespace is ignored. They are allowed to contain spaces, and anything else not mentioned.
 
 == hexnum ==
 Short for hexadecimal number, this does as its name implies. Hexnums are prefixed by a dollar sign:
