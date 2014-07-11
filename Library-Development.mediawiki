@@ -8,7 +8,7 @@ However for common resources, it can be much faster to write the RPL and much fa
 The second reason to implement a library is simply for complicated things that RPL cannot handle on its own. For instance, you might notice that I made the table struct its own library instead of including it in the std library. My reasoning being that it is a rather complex library that will not be used very often. Complex in the sense that it would be impossible to gracefully handle such a system without that library. I do hold beauty as an important standard, after all!
 
 = What can a library do? =
-Libraries can implement custom struct types, custom data types, and alter/extend the ROM struct (soon). The final ability is the reason why there is a separate struct for importing libraries.
+Libraries can implement custom struct types, custom data types, and alter the ROM struct. The final ability is the reason why there is a separate struct for importing libraries.
 
 Custom struct types are directly used by the user, as they indicate the struct type while defining their structs. This is in contrast to custom data types, which are used on a level that is basically unknown to the RPL author. This should imply that libraries do not have any control over the syntax of RPL, directly. There is a certain level of ability for custom syntax that will be discussed later.
 
