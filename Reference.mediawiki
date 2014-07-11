@@ -3,14 +3,51 @@ Referencing is a method by which one may reference data in other structs. Progra
 = Syntax =
 <pre>@StructName
 @StructName.key
-@StructName.key[index][index][...]</pre>
-Here there are three references listed. The first refers to only a struct. This may very well be the most complicated form. If a struct decides to treat this as a reference, it may intend to manipulate the struct it's directed to, much like the [[data]] struct does. If not, it may simply request the struct as if it were data; this is called the basic data. Structs define what they want to return when requested in this form. By default, it returns the struct's name. However it's not recommend to rely on that functionality unless the documentation explicitly states that you may.
+@StructName.key[index][...].key[index][...]...
+@`text @Structname.key more text`</pre>
+Here there are four references listed. Each has its own purpose and some may be less obvious that others, at least for those  of us who are technically minded.
 
+== Referring to a Struct ==
+<pre>static StructName {
+    boop: 1
+    beep: @StructName
+}</pre>
+The first form refers to only a struct. This may very well be the most complicated form.
+
+If a struct decides to treat this as a reference, it may intend to manipulate the struct it's directed to, much like the [[data]] struct does. This refers to the case of a struct defining a key's type to be "reference"
+
+If not, it may simply request the struct as if it were data; this is called the basic data. Structs define what they want to return when requested in this form. By default, it returns the struct's name. However it's not recommend to rely on that functionality unless the documentation explicitly states that you may.
+
+So if, for instance, you place this kind of reference in a key that wants a string (like a name), it will attempt to return the struct's basic data as a string. If it can't, an error will be thrown.
+
+There are a rare few instances when you actually want basic data, but it's generally for when a struct is acting as a custom type or something of that sort, such as [[cast]] or [[map]].
+
+== Referring to a Key ==
+<pre>static StructName {
+    boop: 1
+    beep: @StructName.boop
+}</pre>
 The second form has more expected functionality. Mostly. What we're requesting is the data stored in "key" contained in "StructName". In some structs, this may not be the data you entered, but it should always make sense. For instance, in the [[data]] struct, if you reference an xkey the data read from the file is returned, rather than your description of how to read it.
 
-When a key is requested that is not defined in the struct, it will bubble up until it finds in in a parent struct, or if that fails, return a default value if available. If a default value is not available, it will throw an error.
+When a key is requested that is not defined in the struct, it will bubble up until it finds it in a parent struct, or if that fails, return a default value if available. If a default value is not available, it will throw an error.
 
-The last form also shows list indexing. If the returned data (by the basic form or the key) is a list, you may use list indexing to choose a specific entry in that list. If that return is a list, you may continue indexing, as is shown. If the index does not exist, or if you attempt to index something that is not a list, it will throw an error.
+You can also refer to a key in a referred struct, as in this example:
+<pre>static StructName {
+    boop: 1
+}
+
+static Hue {
+    beep: @StructName
+    burp: @Hue.beep.boop
+}</pre>
+
+This is essentially resolving as so: @Hue.beep resolves to @StructName, since that's what's in beep, and it then attempts to retrieve the key from that as if it was @StructName.boop
+
+== Referring to Part of a List ==
+The last form also shows list indexing. If the returned data (by the basic form or the key) is a list, you may use list indexing to choose a specific entry in that list. If that return is a list, you may continue indexing, as is shown. If the return is a struct, you may index a key of that, and so forth. If the index does not exist, if you attempt to index something that is not a list, or if you attempt to retrieve the key of something that is not a struct, it will throw an error.
+
+== String Refs ==
+Essentially this is a string with references embedded in it. It may only be used with a multistr, as seen in the example.
 
 = Special references =
 '''Defs''' is a [[static]] that always exists, because it is defined by the command line. Referencing it allows you to take command line options for your RPL file. For instance
@@ -28,6 +65,6 @@ hello and hi now effectively contain the same value.
 
 '''parent''' is a reference to the direct parent of the current struct. Similarly, to refer to higher structs, you may prepend '''g''' to the beginning as many times as needed. ie. gparent is "grandparent", ggparent is "great grandparent", gggparent is "great, great grandparent", and so on. See [https://github.com/logicplace/Imperial/blob/master/tests/rpls/references.rpl ImaGParent] and descendants for an example.
 
-'''back''' is a reference to what referenced this struct. This is very complicated and not fully implemented. You may prepend '''w''' to the beginning to go back further. ie. wback is "way back", wwback is "way, way back", and so on.
+'''back''' is a reference to what referenced this struct. This is very complicated and not fully implemented. You may prepend '''w''' to the beginning to go back further. ie. wback is "way back", wwback is "way, way back", and so on. '''This will probably be removed.'''
 
 <blockquote>Categories: [[Category:RPL|RPL]]</blockquote>
