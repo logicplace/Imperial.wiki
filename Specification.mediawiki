@@ -1,0 +1,238 @@
+''Note that this is not necessarily what is implemented but what the system seeks to implement.''
+
+= Principles =
+TODO
+
+Everything is structs, even values. The only hard distinction between the two is that values must have at least one data form (number, string, or list).
+
+== Hierarchy ==
+TODO
+
+== Internationalization ==
+TODO
+
+== Text and Bin ==
+TODO
+
+== Simple form ==
+This is a "strict" style of representation. Things in this form are meant to be simple to remember, with no ambiguity. It may only contain the following [http://www.fileformat.info/info/unicode/category/index.htm Unicode character classes]: Letter, Lowercase; Letter, Other; Letter, Modifier (possibly); Number, Decimal (at the end only). However not everything in these classes are permitted, for instance only normal forms are permitted (ie. 0 is permitted but 𝟬 is not).
+
+Simple forms should only be one word. It is best if the word is common but specific. If it is representing a concept that could easily inspire several words (for instance "upgrade" and "update") it is best that appropriate aliases be used so as to not leave the sister forms available for distinct meanings and subsequent confusion.
+
+= RPL Syntax =
+Syntax is written in pseudo-BNF with the following key information:
+* // = RegEx
+* (|) = option group
+* [] = optional
+* \# = Copying the same structure as the given index of an option group, 1-based, unless noted to be a backreference
+* * = 0 or more repeats
+* "" = literal character
+* ! = not
+* WS = WhiteSpace (1 or more) (unless otherwise noted, this can include newlines)
+* EOL = End of Line, so at least one newline or a comment
+
+== Structural elements ==
+* Comments
+* Root
+* Structs
+* Keys
+* Keystructs
+* Lists
+* Strings
+* Literals
+* Numbers
+* Hexnums
+* Ranges
+* References
+* Concat
+
+== Comments ==
+Comments may be located anywhere except within a string, despite what other sections' wordings may imply.
+
+The syntax is:
+<pre>"#" /.*$/</pre>
+
+There is currently no multiline version planned, though there may be in the future. Comments should have whitespace between the # and the comment text.
+
+== Root ==
+The root is not a syntactical element but rather represents the file.
+
+It can contain only structs, and as such is of the form:
+<pre>WS* struct WS* [EOL WS* struct WS*]*</pre> 
+
+== Structs ==
+Structs represent sets of key-value pairs. Structs must have a type and body and may have a name.
+
+Structs are of the form:
+<pre>type WS [name] WS* "{" WS* [body] WS* "}" WS* EOL</pre>
+
+Please note that structs cannot be separated by a "," and ''must'' be separated by an EOL.
+
+''type'' must be in simple form.
+
+''name'' may contain any letters or numbers; symbols and whitespace are not allowed.
+
+The body can contain structs (called substructs), keys, and keystructs.
+
+== Keys ==
+Keys represent a single key-value pair.
+
+The basic form is:
+<pre>key WS* ":" WS* value ("," | EOL)</pre>
+
+''key'' has two syntactically valid forms, depending on context. The most common form is simple form. Otherwise it may also be a quoted string if the struct type allows.
+
+''value'' has the form:
+<pre>(keystruct | (list | string | literal | number | hexnum | range | reference) [concat \1]*)</pre>
+However note that keystructs cannot be followed by a comma and rather must be followed by an EOL.
+
+== Keystructs ==
+Keystructs are struct-like definitions that come in the value slot of a key. They can be one of three forms.
+
+Struct-like, key-value body:
+<pre>type WS* "{" body "}" WS* EOL</pre>
+
+Value-like, set basic type:
+<pre>type WS* "(" (list | string | literal | number | hexnum | range | reference) [concat \1]* ")" WS* EOL</pre>
+
+Value-like, list basic type, parenthesis are optional:
+<pre>type WS* list WS* EOL</pre>
+If one parenthesis is used, the matching one must also be used, as it will fall under the former syntax. Note that when not using parenthesis, concatenation is not allowed.
+
+== Lists ==
+Lists are ordered sequences of values.
+
+Lists are of the form:
+<pre>"[" (list | string | literal | number | hexnum | range | reference) [concat \1] [("," | /$/) \1]* "]"</pre>
+
+== Strings ==
+Strings are quoted text. They may contain escape sequences. Text content obviously inherits the file encoding, however, byte escape sequences will render as literal bytes rather than encoded text. There are two major types of strings, what we will call single line and multiline.
+
+Single line string format:
+<pre>LQUOTE (ESCAPE | !(RQUOTE | EOL)) RQUOTE</pre>
+
+or:
+<pre>DASHQUOTE (ESCAPE) /$/</pre>
+Note that this form will even eat commas and comments.
+
+''ESCAPE'' format:
+<pre>"$" (/[0-9a-fA-F]{2}/ | "(" /[0-9a-fA-F]+/ ")" | [^0-9a-fA-F])</pre>
+These group options represent, respectively: byte, unicode codepoint, special character.
+
+Special characters can be any of the following:
+* $ = literal "$"
+* any quote character = literal quote character
+* z = NULL, zero, $(0)
+* n = newline, $(d)
+* r = line feed, $(a)
+* t = tab, $(9)
+
+''LQUOTE'' and ''RQUOTE'' are a pair defined by essentially any [https://en.wikipedia.org/wiki/Quotation_mark#Summary_table_for_all_languages valid quotation form]. ''DASHQUOTE'' is a left-marker-only style of quoting that can be found in the same list.
+
+A summary of quote pairs are as follows:
+;Double quote forms (English, Dutch, Afrikaans, German, etc) Lower closing (Hebrew)
+: "" ““ “” ”” ”„ ‟‟ ‟”
+;Single quote forms
+: '' ‘‘ ‘’ ’’ ’‘ ’‚ ‛‛ ‛’
+;CJK quotes
+: 『』 「」
+;Forms with lower opening (Albanian, Czech, etc)
+: ‚’ ‚‘ „“ „”
+;Guillemets (Russian, Finnish, Hungarian, etc)
+: «» »« »» ‹› ›‹
+;Dash quotes (Polish, Greek, etc)
+: – — ― --
+
+Multiline string format, uses the backtick:
+<pre>(("`"+) (!\2)* \2) [WS* [EOL] WS* \1]*</pre>
+These \2s are backreferences, requiring exact matches of the content.<br/>
+To explain, one may use any number of backticks to open a multiline string segment and the segment will not end until the same number of backticks are found in sequence. If another segment begins afterwards it is considered part of the same string (by concatenation) and its number of surrounding backticks is independent of other segments. The only things that may separate two segments such that the two segments will still be considered the same string are whitespace and comments.
+
+== Literals ==
+Literals are essentially unquoted strings. Due to this, they have many restrictions.
+
+Literal format, where the actual content is in \1:
+<pre>WS* (!(QUOTE | "@" | "$") (ESCAPE | !("{" | "}" | "[" | "]" | "(" | ")" | "#" | ","))* !("@")) WS*</pre>
+They may also not be able to be interpreted as numbers or ranges. You may not escape the forbidden characters in a literal.
+
+== Numbers ==
+Unsigned integers:
+<pre>[0-9]+</pre>
+
+== Hexnum ==
+Unsigned hexadecimal integers:
+<pre>"$" [0-9a-fA-F]+</pre>
+
+== Ranges ==
+Ranges are generated lists of numbers. There are multiple forms.
+
+Inclusive sequence:
+<pre>(number | hexnum) ("~" | "-") (number | hexnum)</pre>
+Example: <pre>1-5</pre> =&gt; <pre>[1, 2, 3, 4, 5]</pre>
+
+Repeated number:
+<pre>(number | hexnum) ("*") (number | hexnum)</pre>
+Example: <pre>2*4</pre> =&gt; <pre>[2, 2, 2, 2]</pre>
+
+Count up from start, length amount (exclusive list):
+<pre>(number | hexnum) ("+") (number | hexnum)</pre>
+Example: <pre>4+2</pre> =&gt; <pre>[4, 5]</pre>
+
+Count down from start, length amount (exclusive list):
+<pre>(number | hexnum) ("+-" | "±") (number | hexnum)</pre>
+Example: <pre>6+-3</pre> =&gt; <pre>[6, 5, 4]</pre>
+
+== References ==
+Refer to a struct or value somewhere. They all do the same thing, but there are multiple syntaxes. The first element in a reference is always a struct name and the remainder are key names.
+
+The following WS do not include newlines.
+
+For the following syntax, we define ''INDEX'' as:
+<pre>"[" WS* (number | hexnum | reference) WS* "]"</pre>
+When using a reference as an index here, it is assumed to be a number. When indexing at all, the struct or value is assumed to be a list.
+
+We define ''STRUCT'' as:
+<pre>(struct WS* [INDEX] | [INDEX] WS* struct)</pre>
+
+And similarly ''KEY'' as:
+<pre>(key WS* [INDEX] | [INDEX] WS* key)</pre>
+
+Traditional syntax:
+<pre>"@" [LQ] WS* STRUCT [WS* ("." | "-" | "─" | "->") WS* KEY]* [RQ]</pre>
+
+RTL syntax (maybe?):
+<pre>[LQ] [KEY WS* "<-" WS*]* STRUCT WS* [RQ] "@"</pre>
+
+If LQ is used RQ must be used and vise versa. These can be either ( and ) or [ and ] respectively.
+
+== Concat ==
+Concatenate two (or more) values into a list. Valid values are mentioned in above contexts where concat itself is valid. There are two concatenation operators: concat and cons.
+
+Concat syntax:
+<pre>value ":" value</pre>
+Concat makes a flat list of the values. Examples as follows:
+<pre>1:2           => [1, 2]
+[1, 2]:3      => [1, 2, 3]
+1:[2, 3]      => [1, 2, 3]
+[1, 2]:[3, 4] => [1, 2, 3, 4]</pre>
+
+Cons syntax:
+<pre>value "::" value</pre>
+Equivalent to [lvalue]:rvalue
+<pre>1::2           => [1, 2]
+[1, 2]::3      => [[1, 2], 3]
+1::[2, 3]      => [1, 2, 3]
+[1, 2]::[3, 4] => [[1, 2], 3, 4]
+[1, 2]::3::4   => [[[1, 2], 3], 4]
+1:[2, 3]::4    => [[1, 2, 3], 4]
+1::[2, 3]:4    => [1, 2, 3, 4]</pre>
+
+= Basic Structures =
+These structures are what's basally necessary for RPL to function.
+
+TODO
+
+= Standard Structures =
+These are structures that must be implemented by the standard library.
+
+TODO
