@@ -157,30 +157,30 @@ They may also not be able to be interpreted as numbers or ranges. You may not es
 
 == Numbers ==
 Unsigned integers:
-<pre>[0-9]+</pre>
+<pre>/[0-9]+/</pre>
 
 == Hexnum ==
 Unsigned hexadecimal integers:
-<pre>"$" [0-9a-fA-F]+</pre>
+<pre>"$" /[0-9a-fA-F]+/</pre>
 
 == Ranges ==
 Ranges are generated lists of numbers. There are multiple forms.
 
 Inclusive sequence:
 <pre>(number | hexnum) ("~" | "-") (number | hexnum)</pre>
-Example: <pre>1-5</pre> =&gt; <pre>[1, 2, 3, 4, 5]</pre>
+Example: <pre>1-5 => [1, 2, 3, 4, 5]</pre>
 
 Repeated number:
 <pre>(number | hexnum) ("*") (number | hexnum)</pre>
-Example: <pre>2*4</pre> =&gt; <pre>[2, 2, 2, 2]</pre>
+Example: <pre>2*4 => [2, 2, 2, 2]</pre>
 
 Count up from start, length amount (exclusive list):
 <pre>(number | hexnum) ("+") (number | hexnum)</pre>
-Example: <pre>4+2</pre> =&gt; <pre>[4, 5]</pre>
+Example: <pre>4+2 => [4, 5]</pre>
 
 Count down from start, length amount (exclusive list):
 <pre>(number | hexnum) ("+-" | "±") (number | hexnum)</pre>
-Example: <pre>6+-3</pre> =&gt; <pre>[6, 5, 4]</pre>
+Example: <pre>6+-3 => [6, 5, 4]</pre>
 
 == References ==
 Refer to a struct or value somewhere. They all do the same thing, but there are multiple syntaxes. The first element in a reference is always a struct name and the remainder are key names.
