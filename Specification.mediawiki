@@ -1,4 +1,4 @@
-''Note that this is not necessarily what is implemented but what the system seeks to implement.''
+''Note that this is not necessarily what is implemented but what the system seeks to implement. For the time being this is fairly informal and will not be given a version number until the foundation is complete.''
 
 = Principles =
 TODO
@@ -9,13 +9,21 @@ Everything is structs, even values. The only hard distinction between the two is
 TODO
 
 == Internationalization ==
-TODO
+RPL should support any reasonable script and language. Unreasonable scripts refers to only really archaic or constructed ones with unreasonable demands. For instance, Lojban's quotations may be unfeasible and it is not given much priority since it is not a natural language.
+
+Ideally, syntactic constructions should support natural ideologies surrounding the punctuation used. For instance, (though I'm not Japanese nor have I asked a native speaker about it) I've supported hyphens as traversal notation for references because the hyphen can also be pronounced as の "no", the possessive particle, in Japanese (eg. in phone numbers). However syntactic indicators should indeed always be some sort of symbol and not a letter class character.
+
+There may be locality definitions (in a header struct) for certain features, such as dates, which can be incredibly ambiguous. These should be definable per feature (eg. date, time, ...) as well as generally by simply specifying a locale. Per-feature definitions supersede the general locale.
+
+Since type names and key names have specific meanings tied to their implementations they should be translatable. The libraries themselves can be written in any language so there is no "default language", the i18n files will just key off of what the library implements. Imperial, then, should be able to take any RPL file and translate it into the reader's language and locale regardless of the author's.
+
+i18n should also be able to translate errors, standard terms (eg. Defs), help contents, and so forth.
 
 == Text and Bin ==
 TODO
 
 == Simple form ==
-This is a "strict" style of representation. Things in this form are meant to be simple to remember, with no ambiguity. It may only contain the following [http://www.fileformat.info/info/unicode/category/index.htm Unicode character classes]: Letter, Lowercase; Letter, Other; Letter, Modifier (possibly); Number, Decimal (at the end only). However not everything in these classes are permitted, for instance only normal forms are permitted (ie. 0 is permitted but 𝟬 is not).
+This is a "strict" style of representation. Things in this form are meant to be simple to remember, with no ambiguity. It may only contain the following [http://www.fileformat.info/info/unicode/category/index.htm Unicode character classes]: Letter, Lowercase; Letter, Other; Letter, Modifier (possibly); Number, Decimal (at the end only). However not everything in these classes are permitted, for instance only normal forms are permitted (ie. 0 is permitted but 𝟬 may not be unless it has the same meaning).
 
 Simple forms should only be one word. It is best if the word is common but specific. If it is representing a concept that could easily inspire several words (for instance "upgrade" and "update") it is best that appropriate aliases be used so as to not leave the sister forms available for distinct meanings and subsequent confusion.
 
