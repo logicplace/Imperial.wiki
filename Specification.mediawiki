@@ -17,7 +17,9 @@ TODO?
 == Hierarchy ==
 Structs in RPL are allowed to exist both in the root and inside of other structs. Within structs there are two types of structs that can be created: substructs and keystructs. Of course each struct also contains regular keys with which to define its contents.
 
-The hierarchy is intended to represent the unification of common values (such as the dimensions of several images) (depth), the directory structure of the exported files (depth, naming), and the order of the files in the binary (linear).
+The hierarchy is intended to represent the unification of common values (such as the dimensions of several images) (depth, references), the directory structure of the exported files (depth, naming), and the order of the files in the binary (linear).
+
+Although hierarchy is important to references, that information will be covered in the References section instead.
 
 With regard to unification, key lookups must bubble up up to the top struct, using the nearest value as its own. However the value must be capable of being the requested type. If it is not, or if no ancestor has a key of the requested name, it must use the default value for this key if one is defined. If not, it may attempt to use the default values of parent structs, checking type as it did before. TODO: Flowchart
 
@@ -91,6 +93,27 @@ i18n should also be able to translate errors, standard terms (eg. Defs), help co
 
 == Text and Bin ==
 TODO
+
+== References & Resolution ==
+See the syntax section for the reference syntax. Here, we will be referring to the components of a reference: the struct, the keys, and indexes.
+
+Libraries should not have to know they're dealing with references. When a reference is used, the value will not be validated against or recasted to the key's type and valid values until the value is requested.
+
+One can reference only a struct, a key in a struct, or an index in a list. In few locations, referencing a struct may regard it as a reference to a struct. When referencing a key that contains a reference to a struct in this way, it is also considered to be a reference to a struct. You may only refer to keys when referring to a struct (keep in mind that all values are also structs).
+
+When a value is retrieved from a struct, it uses what are called basic values. They map to the basic types: string, number, and list. Not all types will return a value for each basic type. Some structs may not return a value for any of them. However, all structs regarded as values (that is, things that can be stored in keys that are not references) will. Simply put, if a struct represents a string, fetching its string value will return that string. Therefore, when placing a reference to this struct in a key that has a ''string'' type, this new key will have the value of that string.
+
+Example:
+<pre>static A { thing: size (byte) }
+
+string String { data: @A.thing } # @String.data = "byte"
+number Number { data: @A.thing } # @Number.data = 1
+static Static {
+    ref: @A.thing      # @Static.ref is just a reference
+    str: @String.thing # @Static.str = "byte"
+}
+number Number2 { data: @Static.ref } # @Number2.data = 1
+number Number3 { data: @Static.str } # Throws a type exception error; number type can't be a string</pre>
 
 == Simple form ==
 This is a "strict" style of representation. Things in this form are meant to be simple to remember, with no ambiguity. It may only contain the following [http://www.fileformat.info/info/unicode/category/index.htm Unicode character classes]: Letter, Lowercase; Letter, Other; Letter, Modifier (possibly); Number, Decimal (at the end only). However not everything in these classes are permitted, for instance only normal forms are permitted (ie. 0 is permitted but 𝟬 may not be unless it has the same meaning).
