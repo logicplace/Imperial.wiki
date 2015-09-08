@@ -31,8 +31,8 @@ Example:
         }
     }
 }</pre>
-''Grandparent'' has the child ''Child'', ''Parent'' has the child ''Child'', ''Child'' has the parent ''Parent'', and ''Parent'' has the parent ''Grandparent''.
 
+''Grandparent'' has the child ''Child'', ''Parent'' has the child ''Child'', ''Child'' has the parent ''Parent'', and ''Parent'' has the parent ''Grandparent''.
 
 In order to represent the exported directory structure, we resort to struct names. Although one may explicitly define file names in a struct. The complication with this system is with the fact that struct names (even substruct names) must be unique. This makes the ''file'' key somewhat more complex.
 
