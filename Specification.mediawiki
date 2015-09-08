@@ -5,8 +5,68 @@ TODO
 
 Everything is structs, even values. The only hard distinction between the two is that values must have at least one data form (number, string, or list).
 
+== Types ==
+There are three basic types: string, numbers, and lists. All values should be able to become at least one of these types.
+
+Interpreted types are those formations which are syntactic sugar for basic types, such as hexnums to numbers or ranges to lists. Not all seemingly custom syntaxes are such, though, and are rather conventions for types such as a + prefix for math values which is only a literal with concern to syntax.
+
+Structs are given more complex types (though one can also define structs of the basic types). These are given explicit types as opposed to having syntactical designations (see struct syntax for more details). These types define what keys are available, what their types are, what their valid values are (if restricted), what their default value is (or the fact that it's required), what substructs are valid, and if it is serializable: how to un/serialize this struct (bin <-> internal), and how to export/import (internal <-> exports) the structure to usable/standard file types.
+
+TODO?
+
 == Hierarchy ==
-TODO
+Structs in RPL are allowed to exist both in the root and inside of other structs. Within structs there are two types of structs that can be created: substructs and keystructs. Of course each struct also contains regular keys with which to define its contents.
+
+The hierarchy is intended to represent both the unification of common values (such as the dimensions of several images) as well as the directory structure of the exported files.
+
+With regard to unification, key lookups must bubble up up to the top struct, using the nearest value as its own. However the value must be capable of being the requested type. If it is not, or if no ancestor has a key of the requested name, it must use the default value for this key if one is defined. If not, it may attempt to use the default values of parent structs, checking type as it did before. TODO: Flowchart
+
+The ''static'' struct (and its derivatives) has special handling in this regard. ''static'' structs may be declared anywhere, even inside other structs that do not explicitly allow them (and in fact, they should not explicitly allow them). Their valid substructs must be inherited from their parent (if they are at the root then all structs are valid substructs, just as in the root) and should be, in fact, added directly to the parent as a child instead of adding the ''static'' as a child. ''static'' structs are never added as children. In this way, ''static''s are intended for hierarchical manipulation.
+
+Example:
+<pre>something Grandparent {
+    static Parent {
+        something Child {
+            # ...
+        }
+    }
+}</pre>
+''Grandparent'' has the child ''Child'', ''Parent'' has the child ''Child'', ''Child'' has the parent ''Parent'', and ''Parent'' has the parent ''Grandparent''.
+
+In order to represent the exported directory structure, we resort to struct names. Although one may explicitly define file names in a struct. The complication with this system is with the fact that struct names (even substruct names) must be unique. This makes the ''file'' key somewhat more complex.
+
+=== ''file'' key ===
+For any struct that can have a file key, it must be defined in the following way.
+
+The ''file'' key should use the ''path'' type for its value.
+
+When defined, if the string begins with a slash, it is considered to be relative to the parent struct, otherwise it is considered to be relative to the CWD (or whatever was passed as this, if such an action is possible). If this struct is at the root and a slash is the first used character, it is considered to to be relative to the base RPL file's directory. Absolute file locations are not valid.
+
+When retrieved, it must give the absolute file or folder location. It should begin at the requested struct. If it has a ''file'' key defined, it will use that, otherwise it will use the struct name. If the ''file'' key was relative to the parent struct or if it used the struct name, it should continue up to the parent struct and perform the same operation. Each parent represents a containing folder(s) of the requested struct which may be a file or a folder. If it is requested as a file and no extension is defined, it will attempt to retrieve the extension from the ''ext'' key. If no ''ext'' key is defined, it will attempt to use the default for the struct type, which should always define one. If nothing provides an extension, it is undefined behavior. Note that during this resolution, not all ''file'' keys may be of the ''path'' type (for instance, if it's defined in a ''static'').
+
+Example:
+<pre>static This {
+    static IsA {
+        file: /is/a
+        exportable File {
+            ext: png
+        }
+    }
+} # @File.file = ${CWD}/This/is/a/File.png
+
+static {
+    # This struct does not have a folder name in any form, so it is disregarded for that check.
+    # Graphics's file key must then be treated as the root struct in terms of the initial slash.
+    blah: "hi"
+    static Graphics {
+        graphic SomeSprite {
+            # ... maybe references @this.blah ...
+        }
+    }
+} # @SomeSprite.file = ${CWD}/Graphics/SomeSprite.png
+# Note that png is the default extension for graphics structs.</pre>
+
+It should be recommended to RPL authors that they represent exports in this organized manner, particularly by defaulting to the struct names where possible. However, particularly with the unique struct names issue, it may not be wholly feasible, and these are the cases where the file keys are helpful. Even in these cases, though, it should be recommended to use a name that relates enough to the file or folder name to be easily identifiable.
 
 == Internationalization ==
 RPL should support any reasonable script and language. Unreasonable scripts refers to only really archaic or constructed ones with unreasonable demands. For instance, Lojban's quotations may be unfeasible and it is not given much priority since it is not a natural language.
@@ -238,6 +298,16 @@ Equivalent to [lvalue]:rvalue
 = Basic Structures =
 These structures are what's basally necessary for RPL to function.
 
+== Numbers ==
+TODO
+
+== Strings ==
+TODO
+
+== Lists ==
+TODO
+
+== Statics ==
 TODO
 
 = Standard Structures =
