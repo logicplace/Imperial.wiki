@@ -1,9 +1,44 @@
 ''Note that this is not necessarily what is implemented but what the system seeks to implement. For the time being this is fairly informal and will not be given a version number until the foundation is complete.''
 
+Much of this document is written for the en-US version of the implementation. Other languages should be provided in translations of this page.
+
 = Principles =
 TODO
 
 Everything is structs, even values. The only hard distinction between the two is that values must have at least one data form (number, string, or list).
+
+== Data storage & translation ==
+There are multiple concepts of data representation that are distinct within each type. This section explains all of those concepts and terms.
+
+;Define
+: This is what's written as the value of a key in the RPL file or in the basic constructor (parenthetical or list form, '''not''' the struct-like form) of a keystruct. This may be different from what the data returned is and may even be different from a set. Think of this like a class's constructor.
+
+;Get (or Retrieve)
+: This is the generic way to read the data from a value. It retrieves the data value in its default or specified format. For instance: get number refers to getting the number form of this value even if the default is a string. This is not coercion. Only references can be retrieved as references.
+
+;Set
+: This is the generic way to write the data to a value. It may be able to accept multiple forms of data but it should generally not be parsing or interpreting anything. The data set in this way should be the same data retrievable by get. This should be able to accept internal RPL objects as well as loose values.
+
+;Coerce
+: Coercion can only happen between strings and numbers, not lists. If you are coercing something to a string, it can change a number into a string; and if you are coercing something into a number, it can attempt to change a string into a number. This is different from a value having multiple basic data types as these representations are not considered to have the same value.
+
+Example: Within the ''size'' type, "short" and 2 have the same value. Retrieving the string form of a size value may return "short" and if so, retrieving the number form of the same size value would return 2. However, normally, 2 and "2" do not have the same value but are rather alternate representations of the data which can be coerced into each other.
+
+;Serialize
+: As a verb it refers to the process of converting an internal representation of the data into a binary representation.
+: As a noun, ''serialized form'', refers to that binary representation of the data.
+: Unserialize is the reverse of this process.
+
+;Export
+: As a verb it refers to the process of converting an internal representation of the data into a standard (or otherwise usable) file format.
+: As a noun it refers to those exported files.
+: Import is the reverse of this process.
+
+;Stringify
+: Converts an internal structure to a valid RPL syntax for that value. This is more or less what would be exported into a textual representation of the data such as a static RPL, JSON, or etc. Not all types must have this.
+
+;Parse
+: Converts a stringified representation of this value back into an internal RPL object. This is distinct from Define in that it should only represent the value, much like Set. However this is distinct from Set in that it it must take in a string. Not all types must have this.
 
 == Types ==
 There are three basic types: string, numbers, and lists. All values should be able to become at least one of these types.
@@ -161,6 +196,7 @@ Syntax is written in pseudo-BNF with the following key information:
 * Keystructs
 * Lists
 * Strings
+* Refstrings
 * Literals
 * Numbers
 * Hexnums
@@ -214,10 +250,10 @@ Keystructs are struct-like definitions that come in the value slot of a key. The
 Struct-like, key-value body:
 <pre>type WS* "{" body "}" WS* EOL</pre>
 
-Value-like, set basic type:
+Value-like, define basic type:
 <pre>type WS* "(" (list | string | literal | number | hexnum | range | reference) [concat \1]* ")" WS* EOL</pre>
 
-Value-like, list basic type, parenthesis are optional:
+Value-like, define list basic type, parenthesis are optional:
 <pre>type WS* list WS* EOL</pre>
 If one parenthesis is used, the matching one must also be used, as it will fall under the former syntax. Note that when not using parenthesis, concatenation is not allowed.
 
@@ -270,6 +306,15 @@ Multiline string format, uses the backtick:
 These \2s are backreferences, requiring exact matches of the content.<br/>
 To explain, one may use any number of backticks to open a multiline string segment and the segment will not end until the same number of backticks are found in sequence. If another segment begins afterwards it is considered part of the same string (by concatenation) and its number of surrounding backticks is independent of other segments. The only things that may separate two segments such that the two segments will still be considered the same string are whitespace and comments.
 
+== Refstrings ==
+Any type of string, including multiline strings, may have an at sign (@) placed in front of the opening quote in order to make it a refstring. Note that for multiline strings, the first segment must have the at sign in order to be considered a refstring and for all subsequent segments the at sign is optional.
+
+When defined, this type must extract all references from the string and hold onto them as actual references.
+
+When retrieved, this type must return a string that contains the contents of the referenced values coerced into strings. Note that lists may not be coerced into strings, only numbers and strings can be.
+
+When set, this type must attempt to match the string portions against the text in order to extract the contents where the references would be. It then must attempt to update the references with those contents in a reverse string coercive fashion such that numbers will be parsed appropriately. If a type conversion fails, or if the match fails, the system should throw an error.
+
 == Literals ==
 Literals are essentially unquoted strings. Due to this, they have many restrictions.
 
@@ -278,11 +323,11 @@ Literal format, where the actual content is in \1:
 They may also not be able to be interpreted as numbers or ranges. You may not escape the forbidden characters in a literal.
 
 == Numbers ==
-Unsigned integers:
+Unsigned (?) integers:
 <pre>/[0-9]+/</pre>
 
 == Hexnum ==
-Unsigned hexadecimal integers:
+Unsigned (?) hexadecimal integers:
 <pre>"$" /[0-9a-fA-F]+/</pre>
 
 == Ranges ==
@@ -353,18 +398,61 @@ Equivalent to [lvalue]:rvalue
 These structures are what's basally necessary for RPL to function.
 
 == Numbers ==
-TODO
+All number types must implement the following keys:
+* data: The actual number being stored
+* size: Size of the serialized number, default: 4 bytes
+* sign: Can be either '''signed''' or '''unsigned''' (default)
+* endian: Can be either '''big''' or '''little''' (default)
+
+When packing, a warning will be generated if the number cannot fit in the given size.
+
+Syntactic types:
+''number'': This is the basic number type. String form is a decimal number.
+''hexnum'': An interpreted number type. String form is a hexadecimal number with a dollar sign prefix.
 
 == Strings ==
-TODO
+All string types must implement the following keys:
+* data: The actual string being stored
+* size: Size of the serialize string, default: unlimited
+* encoding: The encoding of the serialized string
+* padding: What to pad the string with when it's too short, default: $00
+* align: How to align the string with regard to padding. Can be '''left''' (default), '''center''', '''rcenter''', or '''right'''
+
+Syntactic types:
+''string'': This is the basic string type. String form should be the string with the most appropriate quote form chosen (ie. attempt primary for locale, then attempt secondary for locale, then start escaping things).
+''literal'': Unquoted string. String form should attempt write it as a literal but if any illegal characters exist in the data then it must quote it in the same way as ''string''.
+''refstr'': String with embedded references. String form is like ''string'' but with an at sign prefix.
+
+Note that multistring is not a type but rather only syntactic sugar.
+
+=== ''path'' ===
+All paths are considered relative.
+
+When defined/set, must use either "/" or "\" as the path separator and "." as the extension separator.
+
+When retrieved, it will return the path as defined but using your system's path and extension separators.
+
+TODO: More info
 
 == Lists ==
+TODO: ''list'', ''range''
+
+== ''bool'' ==
 TODO
 
-== Statics ==
+== ''size'' ==
+TODO
+
+== ''static'' ==
 TODO
 
 = Standard Structures =
-These are structures that must be implemented by the standard library.
+These are structures that must be implemented by the standard library (or basally as desired).
 
-TODO
+TODO: ''iostatic'', ''math'', ''map''
+TODO: Generic data types: ''data'', ''graphic'', ''asm'', ''markup'', ''model'', ''sound''
+TODO: Binary contexts: ''compression'', ''encryption'', ''base64''
+TODO: Text contexts, object notation: ''xml'', ''json'', ''yaml'', ''rpl''
+TODO: Text contexts, tables: ''csv''
+TODO: Text contexts, formatted text: ''rtf''
+TODO: Text contexts, other: ''html''
