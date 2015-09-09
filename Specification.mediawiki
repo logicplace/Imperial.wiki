@@ -24,6 +24,9 @@ There are multiple concepts of data representation that are distinct within each
 
 Example: Within the ''size'' type, "short" and 2 have the same value. Retrieving the string form of a size value may return "short" and if so, retrieving the number form of the same size value would return 2. However, normally, 2 and "2" do not have the same value but are rather alternate representations of the data which can be coerced into each other.
 
+;Convert
+: Refers to type conversion in the sense of appropriating a certain type (usually a basic type) into a more definitive type as requested by a key's validation scheme. See Types section for more details.
+
 ;Serialize
 : As a verb it refers to the process of converting an internal representation of the data into a binary representation.
 : As a noun, ''serialized form'', refers to that binary representation of the data.
@@ -43,11 +46,11 @@ Example: Within the ''size'' type, "short" and 2 have the same value. Retrieving
 == Types ==
 There are three basic types: string, numbers, and lists. All values should be able to become at least one of these types.
 
-Interpreted types are those formations which are syntactic sugar for basic types, such as hexnums to numbers or ranges to lists. Not all seemingly custom syntaxes are such, though, and are rather conventions for types such as a + prefix for math values which is only a literal with concern to syntax.
+Interpreted types are those formations which are syntactic sugar for basic types, such as hexnums to numbers or ranges to lists. Not all seemingly custom syntaxes are such, though, and are rather conventions for types such as a + prefix for a ''math'' value which is only a literal with concern to syntax.
 
 Structs are given more complex types (though one can also define structs of the basic types). These are given explicit types as opposed to having syntactical designations (see struct syntax for more details). These types define what keys are available, what their types are, what their valid values are (if restricted), what their default value is (or the fact that it's required), what substructs are valid, and if it is serializable: how to un/serialize this struct (bin <-> internal), and how to export/import (internal <-> exports) the structure to usable/standard file types.
 
-TODO?
+TODO: How type conversion should work wrt valid types for a key for: syntactic values, keystructs, and references. This is kinda complex....
 
 == Hierarchy ==
 Structs in RPL are allowed to exist both in the root and inside of other structs. Within structs there are two types of structs that can be created: substructs and keystructs. Of course each struct also contains regular keys with which to define its contents.
