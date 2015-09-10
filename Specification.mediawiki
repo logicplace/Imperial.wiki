@@ -8,7 +8,7 @@ TODO
 Everything is structs, even values. The only hard distinction between the two is that values must have at least one data form (number, string, or list).
 
 == Data storage & translation ==
-There are multiple concepts of data representation that are distinct within each type. This section explains all of those concepts and terms.
+There are multiple concepts of data representation that are distinct within each type and within the system otherwise. This section explains all of those concepts and terms.
 
 ;Define
 : This is what's written as the value of a key in the RPL file or in the basic constructor (parenthetical or list form, '''not''' the struct-like form) of a keystruct. This may be different from what the data returned is and may even be different from a set. Think of this like a class's constructor.
@@ -43,6 +43,10 @@ Example: Within the ''size'' type, "short" and 2 have the same value. Retrieving
 ;Parse
 : Converts a stringified representation of this value back into an internal RPL object. This is distinct from Define in that it should only represent the value, much like Set. However this is distinct from Set in that it it must take in a string. Not all types must have this.
 
+;Reflect
+: As a verb it indicates that a value is tethered to another value but provides a different outlook on the value. Given B reflects A, this means that when A changes, B must reflect the changes and vise versa. For instance, it may provide access to tokens within a parsed language while the data itself is considered to be the original text.
+: As a noun, ''reflection'', it refers to one such value that reflects its owner.
+
 == Types ==
 There are three basic types: string, numbers, and lists. All values should be able to become at least one of these types.
 
@@ -50,7 +54,20 @@ Interpreted types are those formations which are syntactic sugar for basic types
 
 Structs are given more complex types (though one can also define structs of the basic types). These are given explicit types as opposed to having syntactical designations (see struct syntax for more details). These types define what keys are available, what their types are, what their valid values are (if restricted), what their default value is (or the fact that it's required), what substructs are valid, and if it is serializable: how to un/serialize this struct (bin <-> internal), and how to export/import (internal <-> exports) the structure to usable/standard file types.
 
-TODO: How type conversion should work wrt valid types for a key for: syntactic values, keystructs, and references. This is kinda complex....
+As stated keys define what their valid types are. They can accept more than one type. However, when they're offered a type they're not expecting, a conversion must be attempted. Type dominance order should be specified by what declares the key type. This is the order that should be attempted for conversion, such that if the most dominant type is invalid it will try the next and so on. ''Dominantly expects'' means that the following type has the highest priority of the non-failing types.
+
+=== Syntactic values ===
+Firstly: Define must expect syntactic (basic or interpreted) values as this is what the parser generally passes to them. If the key dominantly expects the basic type of the syntactic type that was passed, it should retain the type as-is without conversion. For instance, if the key expects a ''number'' but a ''hexnum'' was used, the key should contain a ''hexnum''.
+
+However, if a key dominantly expects an interpreted type and its basic type was passed, it should be converted to the interpreted type. For instance, if the key expects a ''hexnum'' and a ''number'' was passed, the key should contain a ''hexnum''. Similarly, if a different interpreted type is passed, it should be converted.
+
+If a key dominantly expects a non-syntactic type, it can convert the syntactic value passed if it is valid for this type. For instance, the ''math'' type accepts both ''string''s and ''number''s. If a ''number'' or ''string'' is passed, the key will be of the ''math'' type. The ''math'' type parses strings as mathematical equations such that requesting the number will return its solution and accepts numbers as raw values. However, if the syntactic value passed is a ''list'', the ''math'' type would fail and the type check must attempt the next validation.
+
+=== References ===
+When retrieving a value from a reference, before returning the value, it must first validate the value it intends to return in the same manner as a syntactic value would be validated. If the value is to be converted to anything, the conversion should be returned as the value. This is to say that references are lazily evaluated.
+
+=== Keystructs ===
+These work similarly to references, however the system should be able to verify ahead of time what type this will be converted to at least if the key dominantly expects a syntactic type. Otherwise it can do verification lazily.
 
 == Hierarchy ==
 Structs in RPL are allowed to exist both in the root and inside of other structs. Within structs there are two types of structs that can be created: substructs and keystructs. Of course each struct also contains regular keys with which to define its contents.
@@ -403,42 +420,79 @@ These structures are what's basally necessary for RPL to function.
 == Numbers ==
 All number types must implement the following keys:
 * data: The actual number being stored
-* size: Size of the serialized number, default: 4 bytes
+* bits: List of the bit values of the number, index 0 being the least significant bit. Contents reflect ''data'' and length reflects ''size''
+* size: Size of the serialized number. Default: 4 bytes
 * sign: Can be either '''signed''' or '''unsigned''' (default)
 * endian: Can be either '''big''' or '''little''' (default)
 
-When packing, a warning will be generated if the number cannot fit in the given size.
+When serializing, a warning will be generated if the number cannot fit in the given size.
 
 Syntactic types:
-''number'': This is the basic number type. String form is a decimal number.
-''hexnum'': An interpreted number type. String form is a hexadecimal number with a dollar sign prefix.
+* ''number'': This is the basic number type. String form is a decimal number.
+* ''hexnum'': An interpreted number type. String form is a hexadecimal number with a dollar sign prefix.
 
 == Strings ==
 All string types must implement the following keys:
 * data: The actual string being stored
-* size: Size of the serialize string, default: unlimited
+* length: Length of the string in characters. Reflects ''data''
+* size: Size of the serialize string. Default: unlimited
 * encoding: The encoding of the serialized string
-* padding: What to pad the string with when it's too short, default: $00
+* padding: What to pad the string with when it's too short. Default: $00
 * align: How to align the string with regard to padding. Can be '''left''' (default), '''center''', '''rcenter''', or '''right'''
 
 Syntactic types:
-''string'': This is the basic string type. String form should be the string with the most appropriate quote form chosen (ie. attempt primary for locale, then attempt secondary for locale, then start escaping things).
-''literal'': Unquoted string. String form should attempt write it as a literal but if any illegal characters exist in the data then it must quote it in the same way as ''string''.
-''refstr'': String with embedded references. String form is like ''string'' but with an at sign prefix.
+* ''string'': This is the basic string type. String form should be the string with the most appropriate quote form chosen (ie. attempt primary for locale, then attempt secondary for locale, then start escaping things).
+* ''literal'': Unquoted string. String form should attempt to write it as a literal but if any illegal characters exist in the data then it must quote it in the same way as ''string''.
+* ''refstr'': String with embedded references. String form is like ''string'' but with an at sign prefix.
 
 Note that multistring is not a type but rather only syntactic sugar.
 
 === ''path'' ===
-All paths are considered relative.
+All paths are considered relative. The basing should be something that the user of the value cares about rather than this value itself.
 
-When defined/set, must use either "/" or "\" as the path separator and "." as the extension separator.
+When defined/set, must use either "/" or "\" as the path separator and "." as the extension separator but only the last occurrence within the final element, assuming it is not the first or last character of the final element. The struct should store whether or not there was an initial slash. TODO: Should this store the presence of a trailing slash as well?
 
 When retrieved, it will return the path as defined but using your system's path and extension separators.
 
-TODO: More info
+''path'' must implement the following additional keys:
+* path: A list of the form [folders, ..., file]. Reflects ''data''. Note that the last element is not necessarily a file.
+* ext: The file extension as a string. Reflects ''data''. If there is no extension, this should be an empty string. Default is an empty string.
+* open: Boolean; whether or not there was an opening slash.
 
 == Lists ==
-TODO: ''list'', ''range''
+All list types must implement the following keys:
+* data: The literal list data
+* length: The length of the list. Reflects ''data''
+
+Syntactic types:
+* ''list'': This is the basic list type.
+* ''range'': This is an interpreted list type, look at the range syntax section for more information.
+
+=== ''list'' ===
+In all possible string forms, we are presenting a list of the strings forms of its contents, separated by a separator, and surrounded by square brackets. Pretty printing options might include:
+* Same-line opening vs. own-line opening
+* Separator options: / *, *|\n/
+* Newline after certain line length or certain number of elements
+** With or without trailing comma
+** Whether or not to split a single element over multiple lines (?) (This may be better handled by each element)
+* Trailing comma for last element or not
+* Same-line ending vs. own-line ending
+
+=== ''range'' ===
+Represents a predictable list of ''number''s or ''hexnum''s. If one side of a range is a ''hexnum'' and the other is not, ''number'' should be preferred except for the one ''hexnum'' element.
+
+''range'' must implement the following additional keys:
+* start: The start value of the range. This does not imply the smallest value of a range. Required.
+* end: The end (last) value of the range. This does not imply the largest value of a range. Required.
+* end1: The end (last) value of the range + 1 (if positive range) or - 1 (if negative range). Reflects ''end''
+* difference: The positive difference between the start and end values. Reflects ''start'' and ''end''
+* difference1: The positive difference between the start and end1 values. Reflects ''start'' and ''end1''
+
+Examples for the different types of ranges:
+<pre>1~5 = { data: [1, 2, 3, 4, 5], length: 5, start: 1, end: 5, end1: 6, difference: 4, difference1: 5 }
+2*3 = { data: [2, 2, 2], length: 3, start: 2, end: 2, end1: 3, difference: 0, difference1: 1 }
+4+3 = { data: [4, 5, 6], length: 3, start: 4, end: 6, end1: 7, difference: 2, difference1: 3 }
+4+-3 = { data: [4, 3, 2], length: 3, start: 4, end: 2, end1: 1, difference: 2, difference1: 3 }</pre>
 
 == ''bool'' ==
 TODO
@@ -453,9 +507,15 @@ TODO
 These are structures that must be implemented by the standard library (or basally as desired).
 
 TODO: ''iostatic'', ''math'', ''map''
+
 TODO: Generic data types: ''data'', ''graphic'', ''asm'', ''markup'', ''model'', ''sound''
+
 TODO: Binary contexts: ''compression'', ''encryption'', ''base64''
+
 TODO: Text contexts, object notation: ''xml'', ''json'', ''yaml'', ''rpl''
+
 TODO: Text contexts, tables: ''csv''
+
 TODO: Text contexts, formatted text: ''rtf''
+
 TODO: Text contexts, other: ''html''
