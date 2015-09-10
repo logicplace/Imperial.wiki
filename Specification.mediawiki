@@ -21,7 +21,7 @@ Though there are existing all-in-one tools for ROM hacking. Most of the projects
 
 So finally, why not just write your own tool? Rolling your own script generally produces programs that are not robust, unhelpful when they fail, possibly only manage one transport (import -> bin or bin -> export, rather than both), and so forth. If you want to write methods to serialize, unserialize, export, and import this can be up to 4x the code required for one thing. Even at its most minimal amount of effort, this is a C struct that can be directly serialized and unserialized, library calls to export and import, and then the code that converts to and from what the C struct contains and what the library expects. Generally speaking this is a lot of work and it grows exponentially. With RPL through Imperial Exchange, however, you may do all of this - un/serialize, export, and import - with only writing one struct.
 
-=== How does it work? ===
+== How does it work? ==
 The basic transport system works like this:
 <pre>Unserializing       Export
         \          /
