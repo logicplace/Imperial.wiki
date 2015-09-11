@@ -663,7 +663,7 @@ It must support the following operators with this Order of Operations. Ones list
 * Power: **
 * Multiplication, integer division, modulo: * / %
 * Addition and subtraction: + -
-* Bitshifting (unsigned): << >>
+* Bitshifting (unsigned): &lt;&lt; &gt;&gt;
 * Bitwise and: &
 * Bitwise xor: ^
 * Bitwise or: |
