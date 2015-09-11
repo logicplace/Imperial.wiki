@@ -453,6 +453,8 @@ RTL syntax (maybe?):
 
 If LQ is used RQ must be used and vise versa. These can be either ( and ) or [ and ] respectively.
 
+Note that there is no way to reference a key that uses a quoted string for its name, even if that name is a valid literal. However the concept of using quotes after a traversal operator should be considered reserved.
+
 == Concat ==
 Concatenate two (or more) values into a list. Valid values are mentioned in above contexts where concat itself is valid. There are two concatenation operators: concat and cons.
 
@@ -486,7 +488,7 @@ All number types must implement the following keys:
 * sign: Can be either '''signed''' or '''unsigned''' (default)
 * endian: Can be either '''big''' or '''little''' (default)
 
-When serializing, a warning will be generated if the number cannot fit in the given size.
+When serializing, an error should be generated if the number cannot fit in the given size.
 
 Syntactic types:
 * ''number'': This is the basic number type. String form is a decimal number.
@@ -496,10 +498,14 @@ Syntactic types:
 All string types must implement the following keys:
 * data: The actual string being stored
 * length: Length of the string in characters. Reflects ''data''
+** Setting this shorter will truncate the string and should produce a warning.
 * size: Size of the serialize string. Default: unlimited
-* encoding: The encoding of the serialized string
+* encoding: The encoding of the serialized string. This may be a string with the name of a standard encoding or a reference to a ''map'' struct.
 * padding: What to pad the string with when it's too short. Default: $00
 * align: How to align the string with regard to padding. Can be '''left''' (default), '''center''', '''rcenter''', or '''right'''
+* padside: Opposite ideology of ''align''. Reflects ''align''. Can be '''left''' (align = right), '''both''' (align = center), '''lboth''' (align = rcenter), or '''right''' (align = left) (default)
+
+When serializing, a warning should be generated if the string cannot fit in the target size. An error should be generated if the encoding is invalid, though ''map'' structs should handle their own error generation in the case of using one.
 
 Syntactic types:
 * ''string'': This is the basic string type. String form should be the string with the most appropriate quote form chosen (ie. attempt primary for locale, then attempt secondary for locale, then start escaping things).
@@ -523,7 +529,7 @@ When retrieved, it will return the path as defined but using your system's path 
 == Lists ==
 All list types must implement the following keys:
 * data: The literal list data
-* length: The length of the list. Reflects ''data''
+* length: (RO) The length of the list. Reflects ''data''
 
 Syntactic types:
 * ''list'': This is the basic list type.
@@ -543,11 +549,11 @@ In all possible string forms, we are presenting a list of the strings forms of i
 Represents a predictable list of ''number''s or ''hexnum''s. If one side of a range is a ''hexnum'' and the other is not, ''number'' should be preferred except for the one ''hexnum'' element.
 
 ''range'' must implement the following additional keys:
-* start: The start value of the range. This does not imply the smallest value of a range. Required.
-* end: The end (last) value of the range. This does not imply the largest value of a range. Required.
-* end1: The end (last) value of the range + 1 (if positive range) or - 1 (if negative range). Reflects ''end''
-* difference: The positive difference between the start and end values. Reflects ''start'' and ''end''
-* difference1: The positive difference between the start and end1 values. Reflects ''start'' and ''end1''
+* start: The start value of the range. This does not imply the smallest value of a range. Required. Reflects ''data''.
+* end: The end (last) value of the range. This does not imply the largest value of a range. Required. Reflects ''data''.
+* end1: The end (last) value of the range + 1 (if increasing range) or - 1 (if decreasing range). Reflects ''end''
+* difference: (RO) The positive difference between the start and end values. Reflects ''start'' and ''end''
+* difference1: (RO) The positive difference between the start and end1 values. Reflects ''start'' and ''end1''
 
 Examples for the different types of ranges:
 <pre>1~5 = { data: [1, 2, 3, 4, 5], length: 5, start: 1, end: 5, end1: 6, difference: 4, difference1: 5 }
@@ -556,18 +562,73 @@ Examples for the different types of ranges:
 4+-3 = { data: [4, 3, 2], length: 3, start: 4, end: 2, end1: 1, difference: 2, difference1: 3 }</pre>
 
 == ''bool'' ==
-TODO
+Represents truthiness and a little more.
+
+''bool'' must implement the following keys:
+* data: Actual truth value.
+* true: True if this is true and false if this is false (ie. normal case). Reflects ''data''.
+* false: True if this is false and false if this is true (ie. "not"/inverse case). Reflects ''data''.
+
+When defined/set, it must be able to accept the following values (case insensitive):
+* true: 1, "1", and "true" (always) and "on" and "yes" (English locale)
+* false: 0, "0", and "false" (always) and "off" and "no" (English locale)
+* undefined: "undefined" (always) and "undef", "null", "unknown", "none" (English locale)
+
+When retrieved internally, it should return the native true, false, and undefined (None, null, whatever) values.
+
+When retrieved as a string, it must return "true", "false", or "undefined".
+
+When retrieved as a number, it must return 1 (for true) or 0 (for false). If it is undefined, it should generate an error.
 
 == ''size'' ==
-TODO
+Represents sizes in bytes and bits making use of familiar C number types and SI conventions.
+
+''size'' must define the keys:
+* data: The actual data.
+* bytes: The number of bytes. Reflects ''data''.
+* bits: The size in bits. Reflects ''data''.
+* remainder: The number of bits not counted in bytes. Reflects ''data''.
+* mask: The bitmask version of remainder such that a remainder of 1 = 0x80. Reflects ''remainder''.
+
+When defined/set, it must accept the following values (full words are case-insensitive):
+* "byte" = 1 byte
+* "short" = 2 bytes
+* "long" = 4 bytes
+* "double" = 8 bytes
+* # = # bytes
+* "# b" (always) "# bit" or "# bits" (English locale) = # bits
+* "# B" (always) "# byte" or "# bytes" (English locale) = # bytes
+* "#.%", "#.% B" (always) "#.% byte" or "#.% bytes" (English locale) = # bytes and % (0-7) bits
+* "# Xb" (always) = # XXbits (thousands scale)
+* "# Xib" (always) "# XXbits" (English locale) = # XXbits (1024 scale)
+* "# XB" (always) = # XXbytes (thousands scale)
+* "# XiB" (always) "# XXbytes" (English locale) = # XXbytes (1024 scale)
+
+Passing a string with only a number should generate an error regarding missing units.
+
+The X and XX above are standing in place of short and full SI prefixes. The ''size'' type can only use positive power prefixes. In the SI unit cases with prefixes, it may be possible to use float values as the #.
+
+SI scaling units that should be supported (X, XX: power, where the power is in # * scale ^ power):
+** k or K, kilo: 1
+** M, mega: 2
+** G, giga: 2
+** T, tera: 2
+
+When retrieved as a number, it must return the number of bytes, rounded up.
+
+When retrieved as a string, it should return the original string, if it was defined as a string. Otherwise it should return the "# bytes" (or whatever the locale's default is) form.
+
+When stringified, it should prefer named equalities, then appropriate (eg. consider plurality) long-form locale defaults of the highest SI it can.
 
 == ''static'' ==
-TODO
+This struct stores arbitrary data, much like a JSON object. It allows for the use of quote strings as keynames. Unless specified otherwise (with keystructs) all its keys are syntactic types. ''static'' and all derivative types (collectively called ''statics'') have the special ability to be declared as a substruct of any type and contain any substruct the parent allows. See Hierarchy section for more details on how this works.
+
+Note that although it stores values in its keys as syntactic types, they must be recasted if inherited by substructs, so one does not need to do the casting explicitly.
 
 = Standard Structures =
-These are structures that must be implemented by the standard library (or basally as desired).
+These are structures that must be implemented by the standard library. They should be implemented such that one can import all of the by importing "std" or one may import specific ones by importing "std.TYPE"
 
-TODO: ''iostatic'', ''math'', ''map''
+TODO: ''map''
 
 TODO: Generic data types: ''data'', ''graphic'', ''asm'', ''markup'', ''model'', ''sound''
 
@@ -580,3 +641,44 @@ TODO: Text contexts, tables: ''csv''
 TODO: Text contexts, formatted text: ''rtf''
 
 TODO: Text contexts, other: ''html''
+
+== ''iostatic'' ==
+This is much like ''static'' except that it offers static data that differs based on whether the RPL is being used for importing or exporting. This should mainly only be used for testing purposes.
+
+When defined, keys take a two element lists of the form: [value when importing, value when exporting]
+
+Setting is undefined.
+
+When retrieved, the appropriate value must be returned. If it is not explicit whether the user is importing or exporting, the system should generate an error as the user should not be using this struct in such cases.
+
+== ''math'' ==
+Represents a mathematical expression. It can contain numbers, operators, and references. However, users should be advised to ensure that there is only one reference that is considered an unknown when importing.
+
+''math'' must define the following keys:
+* data: The actual data.
+
+When defined, it must interpret the given string as the mathematical equation given the operators and syntax listed below. It must also allow for references without using refstr type. Note that using refstr type would ignore references as they're used in the set operation.
+
+It must support the following operators with this Order of Operations. Ones listed in the same bullet have the same precedence:
+* Parenthetical groupings: ()
+* Power: **
+* Multiplication, integer division, modulo: * / %
+* Addition and subtraction: + -
+* Bitshifting (unsigned): << >>
+* Bitwise and: &
+* Bitwise xor: ^
+* Bitwise or: |
+
+There are two unary operators that work only when there is no left-hand value. They are positive (no operation) and negative: + -
+
+For example: 1 + 1 is the addition operator whereas 1 - +1 is the subtraction operator and the positive operator.
+
+One must be able to represent numbers in alternate bases with the following formations (where # is the number portion):
+* Hexadecimal: $$# or 0x#
+* Octal: 0# or 0o#
+* Binary: %# (Note you must resolve conflicts with modulo) or 0b#
+* Generally: #_base (eg. 10_3 = 3)
+
+When set, it must set the given a number that represents the result of the equation. If there exists a reference pointing to an uninitialized value, it must then solve the equation for that value and set it on the reference. If there is more than one such reference or if it would use lossy operations to solve it it must generate an appropriate error.
+
+When retrieved as a number, it must return the result of the equation.
