@@ -152,7 +152,7 @@ Example:
 
 ''Grandparent'' has the child ''Child'', ''Parent'' has the child ''Child'', ''Child'' has the parent ''Parent'', and ''Parent'' has the parent ''Grandparent''.
 
-In order to represent the exported directory structure, we resort to struct names. Although one may explicitly define file names in a struct. The complication with this system is with the fact that struct names (even substruct names) must be unique. This makes the ''file'' key somewhat more complex.
+In order to represent the exported directory structure we resort to struct names. The complication with this system is with the fact that struct names (even substruct names) must be unique so one may also explicitly define file names in a struct. This makes the ''file'' key somewhat more complex.
 
 === ''file'' key ===
 For any struct that can have a file key, it must be defined in the following way.
@@ -480,13 +480,23 @@ Equivalent to [lvalue]:rvalue
 = Basic Structures =
 These structures are what's basally necessary for RPL to function.
 
+== ''RPL'' ==
+The "header" struct of a RPL file. Defines imported libraries, transcluded RPL files, and help text.
+
+TODO
+
+== ''ROM'' ==
+File verification and validation checks.
+
+TODO
+
 == Numbers ==
 All number types must implement the following keys:
-* data: The actual number being stored
-* bits: List of the bit values of the number, index 0 being the least significant bit. Contents reflect ''data'' and length reflects ''size''
+* data: The actual number being stored. Required.
+* bits: List of the bit values of the number, index 0 being the least significant bit. Contents reflect ''data'' and length reflects ''size''.
 * size: Size of the serialized number. Default: 4 bytes
-* sign: Can be either '''signed''' or '''unsigned''' (default)
-* endian: Can be either '''big''' or '''little''' (default)
+* sign: Can be either '''signed''' or '''unsigned''' (default).
+* endian: Can be either '''big''' or '''little''' (default).
 
 When serializing, an error should be generated if the number cannot fit in the given size.
 
@@ -496,14 +506,14 @@ Syntactic types:
 
 == Strings ==
 All string types must implement the following keys:
-* data: The actual string being stored
-* length: Length of the string in characters. Reflects ''data''
+* data: The actual string being stored. Required.
+* length: Length of the string in characters. Reflects ''data''.
 ** Setting this shorter will truncate the string and should produce a warning.
 * size: Size of the serialize string. Default: unlimited
 * encoding: The encoding of the serialized string. This may be a string with the name of a standard encoding or a reference to a ''map'' struct.
 * padding: What to pad the string with when it's too short. Default: $00
-* align: How to align the string with regard to padding. Can be '''left''' (default), '''center''', '''rcenter''', or '''right'''
-* padside: Opposite ideology of ''align''. Reflects ''align''. Can be '''left''' (align = right), '''both''' (align = center), '''lboth''' (align = rcenter), or '''right''' (align = left) (default)
+* align: How to align the string with regard to padding. Can be '''left''' (default), '''center''', '''rcenter''', or '''right'''.
+* padside: Opposite ideology of ''align''. Reflects ''align''. Can be '''left''' (align = right), '''both''' (align = center), '''lboth''' (align = rcenter), or '''right''' (align = left) (default).
 
 When serializing, a warning should be generated if the string cannot fit in the target size. An error should be generated if the encoding is invalid, though ''map'' structs should handle their own error generation in the case of using one.
 
@@ -528,7 +538,7 @@ When retrieved, it will return the path as defined but using your system's path 
 
 == Lists ==
 All list types must implement the following keys:
-* data: The literal list data
+* data: The literal list data. Required.
 * length: (RO) The length of the list. Reflects ''data''
 
 Syntactic types:
@@ -565,7 +575,7 @@ Examples for the different types of ranges:
 Represents truthiness and a little more.
 
 ''bool'' must implement the following keys:
-* data: Actual truth value.
+* data: Actual truth value. Required.
 * true: True if this is true and false if this is false (ie. normal case). Reflects ''data''.
 * false: True if this is false and false if this is true (ie. "not"/inverse case). Reflects ''data''.
 
@@ -584,7 +594,7 @@ When retrieved as a number, it must return 1 (for true) or 0 (for false). If it 
 Represents sizes in bytes and bits making use of familiar C number types and SI conventions.
 
 ''size'' must define the keys:
-* data: The actual data.
+* data: The actual data. Required.
 * bytes: The number of bytes. Reflects ''data''.
 * bits: The size in bits. Reflects ''data''.
 * remainder: The number of bits not counted in bytes. Reflects ''data''.
@@ -609,10 +619,10 @@ Passing a string with only a number should generate an error regarding missing u
 The X and XX above are standing in place of short and full SI prefixes. The ''size'' type can only use positive power prefixes. In the SI unit cases with prefixes, it may be possible to use float values as the #.
 
 SI scaling units that should be supported (X, XX: power, where the power is in # * scale ^ power):
-** k or K, kilo: 1
-** M, mega: 2
-** G, giga: 2
-** T, tera: 2
+* k or K, kilo: 1
+* M, mega: 2
+* G, giga: 2
+* T, tera: 2
 
 When retrieved as a number, it must return the number of bytes, rounded up.
 
@@ -627,8 +637,6 @@ Note that although it stores values in its keys as syntactic types, they must be
 
 = Standard Structures =
 These are structures that must be implemented by the standard library. They should be implemented such that one can import all of the by importing "std" or one may import specific ones by importing "std.TYPE"
-
-TODO: ''map''
 
 TODO: Generic data types: ''data'', ''graphic'', ''asm'', ''markup'', ''model'', ''sound''
 
@@ -655,7 +663,7 @@ When retrieved, the appropriate value must be returned. If it is not explicit wh
 Represents a mathematical expression. It can contain numbers, operators, and references. However, users should be advised to ensure that there is only one reference that is considered an unknown when importing.
 
 ''math'' must define the following keys:
-* data: The actual data.
+* data: The actual data. Required.
 
 When defined, it must interpret the given string as the mathematical equation given the operators and syntax listed below. It must also allow for references without using refstr type. Note that using refstr type would ignore references as they're used in the set operation.
 
@@ -682,3 +690,28 @@ One must be able to represent numbers in alternate bases with the following form
 When set, it must set the given a number that represents the result of the equation. If there exists a reference pointing to an uninitialized value, it must then solve the equation for that value and set it on the reference. If there is more than one such reference or if it would use lossy operations to solve it it must generate an appropriate error.
 
 When retrieved as a number, it must return the result of the equation.
+
+== ''map'' ==
+This is a struct that translates (maps) serialized (packed) encodings into useful values. A struct of this type may be referenced by, for instance, ''string''.''encoding'' or as the type in one of ''data'''s keys.
+
+''map'' must implement the following keys:
+* ''mapping'': (WO) Takes a string of the syntax: `["{"] (PACKED_VALUE ":" UNPACKED_VALUE ("," | EOL))* ["}"]` where PACKED_VALUE and UNPACKED_VALUE are either quoted strings or numbers. Reflects onto ''packed'' and ''unpacked''.
+* ''packed'': A list or string that represents packed side of the mapping, ordered such that the index here links to the same index in ''unpacked''. Required.
+* ''unpacked'': A list or string that represents the unpacked side of the mapping, just as ''packed''. Required.
+* ''unmapped'': What to do when it tries to map a value that is not present in the relevant list. May be any of the following:
+** "except": Generate an error about it. (default)
+** "add": Pass the value through as-is (ie. translate it to itself).
+** "drop": Ignore the value.
+* ''cast'': A string containing the name of the type to cast unpacked values to, for instance in extending a custom encoding already implemented by a library. Default: don't cast.
+** When defined, if ''string'' and/or ''number'' is not the same value, this should generate an exception.
+** When set, set ''string'' and ''number'' to this value.
+** When retrieved, return the type name only if ''string'' and ''number'' have the same value. 
+* ''string'': The type to cast unpacked strings to specifically. Default: don't cast.
+* ''number'': The type to cast unpacked numbers to specifically. Default: don't cast.
+* ''data'': Set one data value, list or string, to map. Generally going to be a reference if used at all.
+** When retrieved, it must return the "unpacked" value as if it were "packed"
+** When set, it must translate the "unpacked" value to a "packed" form before storage.
+
+Valid substructs (?): string, list
+
+In most cases a ''map'' struct acts more like a type than a struct or value but it can be used as a value  by utilizing the ''data'' key. However, using it like a type should generally be the encouraged practice.
