@@ -37,7 +37,7 @@ The process of moving the binary data into usable, language-specific object stru
 One structure can handle all that? Yes! For example, here's the tile format for the Pokemon mini using only the generic graphics structure:
 <pre>graphic SomeTile {
     base: $003d44
-
+    
     # Format:
     dimensions: [8, 8]
     pixel: 0bw
@@ -57,7 +57,7 @@ In the vein of being easy to write, RPL doesn't want you copypasting things like
     dimensions: [8, 8]
     pixel: 0bw
     read: DULR
-
+    
     graphic SomeTile    { base: $003d44 }
     graphic AnotherTile { base: $003d4c }
 }</pre>
