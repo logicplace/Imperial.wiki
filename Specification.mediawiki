@@ -509,10 +509,10 @@ Performs verification and validation checks against the binary file you're readi
 * name: Checks given string against a ROM's name. The location of the name can be set by console libraries.
 * crc32: Verifies the file or a segment of the file matches the given CRC32. Valid values:
 ** A single hexnum: Hashes entire file and compares it with this.
-** A list of form [Checksum, Address]: Hashes file starting at the given Address until the end of the file and compares it with the Checksum.
-** A list of form [Checksum, Address range(s)]: Hashes the given range (or ranges, concatenated) and compares against the given Checksum. Note that if this is a decreasing range it must hash that section backwards as indicated by the range.
+** A list of form <nowiki>[Checksum, Address]</nowiki>: Hashes file starting at the given Address until the end of the file and compares it with the Checksum.
+** A list of form <nowiki>[Checksum, Address range(s)]</nowiki>: Hashes the given range (or ranges, concatenated) and compares against the given Checksum. Note that if this is a decreasing range it must hash that section backwards as indicated by the range.
 ** A list containing one of the above forms for each entry: Verify each checksum.
-* text: Verifies a segment of the file against the given string. It must check each character until the given string is expended. Takes either a list of form [Text, Address] or a list of multiple such forms.
+* text: Verifies a segment of the file against the given string. It must check each character until the given string is expended. Takes either a list of form <nowiki>[Text, Address]</nowiki> or a list of multiple such forms.
 ** It should serialize the given string before comparing.
 
 It is one of two types that uses all uppercase letters and no future types may use such a form.
@@ -561,7 +561,7 @@ When defined/set, must use either "/" or "\" as the path separator and "." as th
 When retrieved, it will return the path as defined but using your system's path and extension separators.
 
 ''path'' must implement the following additional keys:
-* path: A list of the form [folders, ..., file]. Reflects ''data''. Note that the last element is not necessarily a file.
+* path: A list of the form <nowiki>[folders, ..., file]</nowiki>. Reflects ''data''. Note that the last element is not necessarily a file.
 * ext: The file extension as a string. Reflects ''data''. If there is no extension, this should be an empty string. Default is an empty string.
 * open: Boolean; whether or not there was an opening slash.
 
@@ -742,7 +742,7 @@ Implements types and whatnot that are really only useful for testing the impleme
 == ''iostatic'' ==
 This is much like ''static'' except that it offers static data that differs based on whether the RPL is being used for importing or exporting. This should mainly only be used for testing purposes.
 
-When defined, keys take a two element lists of the form: [value when importing, value when exporting]
+When defined, keys take a two element lists of the form: <nowiki>[value when importing, value when exporting]</nowiki>
 
 Setting is undefined.
 
