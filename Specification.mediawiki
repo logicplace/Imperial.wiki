@@ -35,10 +35,8 @@ Serializing  | |    Import
 The process of moving the binary data into usable, language-specific object structures is called ''unserialization''. The reverse of this is, of course, ''serialization''. These are essentially the fread and fwrite, respectively, to and from a C struct. Those language-specific object structures are what the diagram refers to as the data's ''suspended state''. In this state an application using the RPL library can interact with the data. Finally, outputting the data to the file system as an individual, usably formatted file is called ''exporting''. The reverse of this is ''importing''. Any application may use the RPL library in any fashion, independent of the other transport options. It could import, do modifications, and export back out. It could unserialize, do modifications, and serialize the data back in directly. It could also generate data internally and simply serialize it to a binary or export it to a useful format.
 
 One structure can handle all that? Yes! For example, here's the tile format for the Pokemon mini using only the generic graphics structure:
-
 <pre>graphic SomeTile {
     base: $003d44
-    
     # Format:
     dimensions: [8, 8]
     pixel: 0bw
@@ -53,13 +51,11 @@ This describes a single graphic in the ROM at address 0x003d44. It is 8 by 8 pix
 The file would be exported to and imported from the current working directory as '''SomeTile.png'''. Thus in this small form you have just described everything you need to un/serialize, export, and import the image in question. This is hopefully a clean, pretty, readable, and notational form! Though RPL strives to be easy to write rather than easy to read, this should be readable if you're familiar with the struct type in question, ''graphic''. If you aren't it should be trivial to look up at the command line.
 
 In the vein of being easy to write, RPL doesn't want you copypasting things like formats! For multiple tiles you can do it like this, instead:
-
 <pre>static {
     # Format
     dimensions: [8, 8]
     pixel: 0bw
     read: DULR
-    
     graphic SomeTile    { base: $003d44 }
     graphic AnotherTile { base: $003d4c }
 }</pre>
