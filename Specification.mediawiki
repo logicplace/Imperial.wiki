@@ -134,6 +134,8 @@ These work similarly to references, however the system should be able to verify 
 
 Keystructs are also limited to available types that can be declared. This works differently than it does for substructs. Although it does attempt to use types registered to the containing struct first, it will also attempt to use types registered globally.
 
+Note that when using a keystruct for the ''data'' key of a value struct the type should not be converted except for when requested (in any fashion) but only for the value returned (and not the value that is stored). However attempts to set the value should probably use the value struct's type and not the value it contains (?). This is even true when the value struct is of a basic type, like ''number'', and the declared value is of an interpreted type, like ''hexnum''.
+
 == Hierarchy ==
 Structs in RPL are allowed to exist both in the root and inside of other structs. Within structs there are two types of structs that can be created: substructs and keystructs. Of course each struct also contains regular keys with which to define its contents.
 
