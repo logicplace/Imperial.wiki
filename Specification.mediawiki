@@ -246,8 +246,8 @@ Example:
 string String { data: @A.thing } # @String.data = "byte"
 number Number { data: @A.thing } # @Number.data = 1
 static Static {
-    ref: @A.thing      # @Static.ref is just a reference
-    str: @String.thing # @Static.str = "byte"
+    ref: @A.thing # @Static.ref is just a reference
+    str: @String  # @Static.str = "byte"
 }
 number Number2 { data: @Static.ref } # @Number2.data = 1
 number Number3 { data: @Static.str } # Throws a type exception error; number type can't be a string</pre>
@@ -256,6 +256,15 @@ number Number3 { data: @Static.str } # Throws a type exception error; number typ
 This is a "strict" style of representation. Things in this form are meant to be simple to remember, with no ambiguity. It may only contain the following [http://www.fileformat.info/info/unicode/category/index.htm Unicode character classes]: Letter, Lowercase; Letter, Other; Letter, Modifier (possibly); Number, Decimal (at the end only). However not everything in these classes are permitted, for instance only normal forms are permitted (ie. 0 is permitted but 𝟬 may not be unless it has the same meaning).
 
 Simple forms should only be one word. It is best if the word is common but specific. If it is representing a concept that could easily inspire several words (for instance "upgrade" and "update") it is best that appropriate aliases be used so as to not leave the sister forms available for distinct meanings and subsequent confusion.
+
+== Easy to write ==
+RPL is intended to be easy to write which basically means that it has to be easy to remember. Although there should be ample help available for how to write it, it should also only take a very basic level of familiarity to get started. Part of this is relieved by enforcing simple form ('Was it underscores or camel case...?') and the other portion of it should be by using common, single-word terminology for keys and types and by associating alternative words and word forms with the same key names. This may extend to types but likely only in word forms rather than synonyms.
+
+Much of what can be done to achieve this goal is locale-specific, so this section is only relevant to English-language locales.
+
+At least if a key is able to take a list (and they should, if it makes sense), a key name should always alias its plural (or singular, if plural is the default). For instance, in the ''RPL'' struct one can use ''lib'' or ''libs'' to refer to the ''lib'' key, regardless of whether or not it's taking multiple values. However, if possible, it would be best for the i18n to choose the appropriate key name based on the contents when stringifying. Despite that, it really should not be anal about it, for example, ''datum'' may be the singular of ''data'' but ''datum'' is not a remotely common word and should never be preferred.
+
+Syntax should be easy to remember, practical, familiar, etc. Literals are sort of the exception to this rule since they have such restrictions but if one doesn't abuse them for general strings it should generally be okay and syntax highlighters can deal with alerting users to issues. Custom syntaxes (parsed out of literals or strings) should generally be discouraged, especially if RPL is up to the task, at least not exclusively. Similarly, lists that are used like arguments for a declaration should never have more than two arguments whose meaning relies on position. Both of these things can beget faulty recollection.
 
 = RPL Syntax =
 Syntax is written in pseudo-BNF with the following key information:
@@ -319,7 +328,7 @@ Keys represent a single key-value pair.
 The basic form is:
 <pre>key WS* ":" WS* value ("," | EOL)</pre>
 
-''key'' has two syntactically valid forms, depending on context. The most common form is simple form. Otherwise it may also be a quoted string if the struct type allows.
+''key'' has three syntactically valid forms, depending on context. The most common form is simple form. Otherwise it may also be a quoted string or a number (or hexnum) if the struct type allows these. These forms my be referred to as strkeys and numkeys. Each of these forms are considered distinct even if they seem to contain the same value (of course strkeys that only use different quote forms are considered the same keyname).
 
 ''value'' has the form:
 <pre>(keystruct | (list | string | literal | number | hexnum | range | reference) [concat \1]*)</pre>
@@ -453,7 +462,7 @@ RTL syntax (maybe?):
 
 If LQ is used RQ must be used and vise versa. These can be either ( and ) or [ and ] respectively.
 
-Note that there is no way to reference a key that uses a quoted string for its name, even if that name is a valid literal. However the concept of using quotes after a traversal operator should be considered reserved.
+Note that there is no way to reference a key that uses a quoted string or a number for its name, even if that name is a valid literal. However, the concept of using quotes after a traversal operator should be considered reserved.
 
 == Concat ==
 Concatenate two (or more) values into a list. Valid values are mentioned in above contexts where concat itself is valid. There are two concatenation operators: concat and cons.
@@ -483,12 +492,32 @@ These structures are what's basally necessary for RPL to function.
 == ''RPL'' ==
 The "header" struct of a RPL file. Defines imported libraries, transcluded RPL files, and help text.
 
-TODO
+''RPL'' must implement the keys:
+* lib: String of one library name, or a list of multiple library names, to be imported for use.
+* include: String of one RPL filename, or a list of multiple filenames, to be included ''at this point''.
+** Inclusion should work by first checking the CWD or the executing file's directory (if the path contains a slash prefix (see ''path'')) and then any other folders indicated by the user or the environment.
+* help: Provides the help string for the file that should say what the file is for and how it can be used. This may be a single string or the first string of a list. Every other entry is a two entry list of the form [Command line definition, Help information for this definition].
+** It may be possible to do this with a keystruct too.
+
+This struct is sort of meant as the header of a RPL file. It is one of two types that uses all uppercase letters and no future types may use such a form.
 
 == ''ROM'' ==
-File verification and validation checks.
+Performs verification and validation checks against the binary file you're reading from or writing to before doing so.
 
-TODO
+''ROM'' must implement the following keys:
+* id: Checks given string against a ROM's ID. The location of the ID can be set by console libraries.
+* name: Checks given string against a ROM's name. The location of the name can be set by console libraries.
+* crc32: Verifies the file or a segment of the file matches the given CRC32. Valid values:
+** A single hexnum: Hashes entire file and compares it with this.
+** A list of form [Checksum, Address]: Hashes file starting at the given Address until the end of the file and compares it with the Checksum.
+** A list of form [Checksum, Address range(s)]: Hashes the given range (or ranges, concatenated) and compares against the given Checksum. Note that if this is a decreasing range it must hash that section backwards as indicated by the range.
+** A list containing one of the above forms for each entry: Verify each checksum.
+* text: Verifies a segment of the file against the given string. It must check each character until the given string is expended. Takes either a list of form [Text, Address] or a list of multiple such forms.
+** It should serialize the given string before comparing.
+
+It is one of two types that uses all uppercase letters and no future types may use such a form.
+
+Because ''id'' and ''name'' rely on the use of imported libraries, the ''ROM'' struct should generally come after the ''RPL'' struct in a RPL file.
 
 == Numbers ==
 All number types must implement the following keys:
@@ -686,7 +715,7 @@ When retrieved as a number, it must return the result of the equation.
 This is a struct that translates (maps) serialized (packed) encodings into useful values. A struct of this type may be referenced by, for instance, ''string''.''encoding'' or as the type in one of ''data'''s keys.
 
 ''map'' must implement the following keys:
-* ''mapping'': (WO) Takes a string of the syntax: `["{"] (PACKED_VALUE ":" UNPACKED_VALUE ("," | EOL))* ["}"]` where PACKED_VALUE and UNPACKED_VALUE are either quoted strings or numbers. Reflects onto ''packed'' and ''unpacked''.
+* ''mapping'': (WO) Takes a keystruct of type ''mapping'' which allows strkeys and numkeys. Reflects onto ''packed'' and ''unpacked''.
 * ''packed'': A list or string that represents packed side of the mapping, ordered such that the index here links to the same index in ''unpacked''. Required.
 * ''unpacked'': A list or string that represents the unpacked side of the mapping, just as ''packed''. Required.
 * ''unmapped'': What to do when it tries to map a value that is not present in the relevant list. May be any of the following:
