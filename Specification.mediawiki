@@ -106,6 +106,10 @@ Example: Within the ''size'' type, "short" and 2 have the same value. Retrieving
 : As a verb it indicates that a value is tethered to another value but provides a different outlook on the value. Given B reflects A, this means that when A changes, B must reflect the changes and vise versa. For instance, it may provide access to tokens within a parsed language while the data itself is considered to be the original text.
 : As a noun, ''reflection'', it refers to one such value that reflects its owner.
 
+;Managed
+: When something is managed by a struct it means that its access to un/serialization and exporting and importing are managed by the struct rather than the system. A struct or value becomes managed when: it was syntactically defined, it was a keystruct, or it was referenced for use as a type. Substructs may or may not be managed, this is completely up to the parent struct.
+: The opposite of this is ''unmanaged''.
+
 == Types ==
 There are three basic types: string, numbers, and lists. All values should be able to become at least one of these types.
 
@@ -409,7 +413,7 @@ When set, this type must attempt to match the string portions against the text i
 Literals are essentially unquoted strings. Due to this, they have many restrictions.
 
 Literal format, where the actual content is in \1:
-<pre>WS* (!(QUOTE | "@" | "$") (ESCAPE | !("{" | "}" | "[" | "]" | "(" | ")" | "#" | ","))* !("@")) WS*</pre>
+<pre>WS* (!QUOTE (ESCAPE | !("{" | "}" | "[" | "]" | "(" | ")" | "#" | ","))*) WS*</pre>
 They may also not be able to be interpreted as numbers or ranges. You may not escape the forbidden characters in a literal.
 
 == Numbers ==
@@ -486,6 +490,24 @@ Equivalent to [lvalue]:rvalue
 1:[2, 3]::4    => [[1, 2, 3], 4]
 1::[2, 3]:4    => [1, 2, 3, 4]</pre>
 
+= Common Keys =
+== Value Types ==
+All value types must declare a ''data'' key which stores its data. This is essentially a circular reference but allows one to set the basic data for a value type when defining it in a struct form.
+
+Most value types are also serializable types but when declared syntactically or as a keystruct it is considered managed by its owner and will not be transported by itself. However ''data'' being statically set (even as a reference) while being unmanaged is currently undefined behavior.
+
+== Serializable Types ==
+All serializable types must define the following keys:
+* base: Location in the binary file. Default: $00000000
+** A struct may define multiple bases instead if necessary: base1, base2, etc
+* file: Filename. See Hierarchy, ''file'' key section for more details. Default: struct name
+* ext: File extension to use if the filename does not provide one. Default: defined by struct's type
+* transport: Whether or not to import and/or export this struct. Note that it may be imported or unserialized to a suspended state as needed but must not export or serialize it if it's not supposed to. Value may be (case insensitive):
+** '''import''' or '''import only''': Only import/serialize, do not unserialize/export.
+** '''export''' or '''export only''': Only unserialize/export, do not import/serialize.
+** Boolean true: Import and export (default).
+** Boolean false: Neither import nor export.
+
 = Basic Structures =
 These structures are what's basally necessary for RPL to function.
 
@@ -521,7 +543,8 @@ Because ''id'' and ''name'' rely on the use of imported libraries, the ''ROM'' s
 
 == Numbers ==
 All number types must implement the following keys:
-* data: The actual number being stored. Required.
+* From value type: data
+* From serializable type: base, file, ext (Default: txt), transport
 * bits: List of the bit values of the number, index 0 being the least significant bit. Contents reflect ''data'' and length reflects ''size''.
 * size: Size of the serialized number. Default: 4 bytes
 * sign: Can be either '''signed''' or '''unsigned''' (default).
@@ -535,7 +558,8 @@ Syntactic types:
 
 == Strings ==
 All string types must implement the following keys:
-* data: The actual string being stored. Required.
+* From value type: data
+* From serializable type: base, file, ext (Default: txt), transport
 * length: Length of the string in characters. Reflects ''data''.
 ** Setting this shorter will truncate the string and should produce a warning.
 * size: Size of the serialize string. Default: unlimited
@@ -567,7 +591,7 @@ When retrieved, it will return the path as defined but using your system's path 
 
 == Lists ==
 All list types must implement the following keys:
-* data: The literal list data. Required.
+* From value type: data
 * length: (RO) The length of the list. Reflects ''data''
 
 Syntactic types:
@@ -604,7 +628,7 @@ Examples for the different types of ranges:
 Represents truthiness and a little more.
 
 ''bool'' must implement the following keys:
-* data: Actual truth value. Required.
+* From value type: data
 * true: True if this is true and false if this is false (ie. normal case). Reflects ''data''.
 * false: True if this is false and false if this is true (ie. "not"/inverse case). Reflects ''data''.
 
@@ -623,7 +647,7 @@ When retrieved as a number, it must return 1 (for true) or 0 (for false). If it 
 Represents sizes in bytes and bits making use of familiar C number types and SI conventions.
 
 ''size'' must define the keys:
-* data: The actual data. Required.
+* From value type: data
 * bytes: The number of bytes. Reflects ''data''.
 * bits: The size in bits. Reflects ''data''.
 * remainder: The number of bits not counted in bytes. Reflects ''data''.
@@ -667,7 +691,7 @@ Note that although it stores values in its keys as syntactic types, they must be
 = Standard Structures =
 These are structures that must be implemented by the standard library. They should be implemented such that one can import all of the by importing "std" or one may import specific ones by importing "std.TYPE"
 
-TODO: Generic data types: ''data'', ''graphic'', ''asm'', ''markup'', ''model'', ''sound''
+TODO: Generic data types: ''graphic'', ''asm'', ''markup'', ''model'', ''sound''
 
 TODO: Binary contexts: ''compression'', ''encryption'', ''base64''
 
@@ -683,7 +707,7 @@ TODO: Text contexts, other: ''html''
 Represents a mathematical expression. It can contain numbers, operators, and references. However, users should be advised to ensure that there is only one reference that is considered an unknown when importing.
 
 ''math'' must define the following keys:
-* data: The actual data. Required.
+* From value type: data
 
 When defined, it must interpret the given string as the mathematical equation given the operators and syntax listed below. It must also allow for references without using refstr type. Note that using refstr type would ignore references as they're used in the set operation.
 
@@ -715,26 +739,54 @@ When retrieved as a number, it must return the result of the equation.
 This is a struct that translates (maps) serialized (packed) encodings into useful values. A struct of this type may be referenced by, for instance, ''string''.''encoding'' or as the type in one of ''data'''s keys.
 
 ''map'' must implement the following keys:
-* ''mapping'': (WO) Takes a keystruct of type ''mapping'' which allows strkeys and numkeys. Reflects onto ''packed'' and ''unpacked''.
-* ''packed'': A list or string that represents packed side of the mapping, ordered such that the index here links to the same index in ''unpacked''. Required.
-* ''unpacked'': A list or string that represents the unpacked side of the mapping, just as ''packed''. Required.
-* ''unmapped'': What to do when it tries to map a value that is not present in the relevant list. May be any of the following:
+* mapping: Takes a keystruct of type ''mapping'' which allows strkeys and numkeys. Reflects onto ''packed'' and ''unpacked''.
+* packed: A list or string that represents packed side of the mapping, ordered such that the index here links to the same index in ''unpacked''. Required.
+* unpacked: A list or string that represents the unpacked side of the mapping, just as ''packed''. Required.
+* unmapped: What to do when it tries to map a value that is not present in the relevant list. May be any of the following:
 ** "except": Generate an error about it. (default)
 ** "add": Pass the value through as-is (ie. translate it to itself).
 ** "drop": Ignore the value.
-* ''cast'': A string containing the name of the type to cast unpacked values to, for instance in extending a custom encoding already implemented by a library. Default: don't cast.
+* cast: A string containing the name of the type to cast unpacked values to, for instance in extending a custom encoding already implemented by a library. Default: don't cast.
 ** When defined, if ''string'' and/or ''number'' is not the same value, this should generate an exception.
 ** When set, set ''string'' and ''number'' to this value.
 ** When retrieved, return the type name only if ''string'' and ''number'' have the same value. 
-* ''string'': The type to cast unpacked strings to specifically. Default: don't cast.
-* ''number'': The type to cast unpacked numbers to specifically. Default: don't cast.
-* ''data'': Set one data value, list or string, to map. Generally going to be a reference if used at all.
+* string: The type to cast unpacked strings to specifically. Default: don't cast.
+* number: The type to cast unpacked numbers to specifically. Default: don't cast.
+* data: Set one data value, list or string, to map. Generally going to be a reference if used at all.
 ** When retrieved, it must return the "unpacked" value as if it were "packed"
 ** When set, it must translate the "unpacked" value to a "packed" form before storage.
 
 Valid substructs (?): string, list
 
 In most cases a ''map'' struct acts more like a type than a struct or value but it can be used as a value  by utilizing the ''data'' key. However, using it like a type should generally be the encouraged practice.
+
+== ''data'' ==
+The ''data'' type is a serializable struct meant to simply represent packed binary data. One could do this with only using value structs but it would be really wordy and declare too many global names. Also, you may use a reference to a ''data'' struct as a type in the type declaration section when defining a key in ''data''.
+
+''data'' may have a sister type, ''format'', which is a variant that does not define serializability keys.
+
+''data'' must define the following keys:
+* From serializable type: base, file, ext (Default: rpl), transport
+* From ''number'': endian, sign
+* From ''string'': padding, align
+* comment: When this struct is exported, if the format can have a comment, leave this comment above the relevant object.
+* pretty: Defines pretty-print options
+* x*: Any key that begins with x is treated as a data point and takes a list of the form <nowiki>[Type, Size, Offset?, endian?, sign?, padding?, align?]</nowiki>
+** Arguments with a ? are optional and order does not matter.
+** Type: May be a string of a type name or a reference to a struct such as a ''data'', ''format'', or ''map'' struct. Though those are more common, almost any type of struct is valid.
+*** The following special strings from the ''size'' type may be used as short-hand for declaring fixed size number types: '''byte''', '''short''', '''long''', '''double'''
+** Size: Can be given an explicit ''size'' value or a unit of '''# times''' or '''x#''' or both size and repetition units. If one uses an explicit size for something that cannot handle it, an error should be generated. Otherwise it may be given:
+*** Only a number: If the type used does not have a fixed size (like ''string'' or ''number'', note that something that dynamically determines its own size is still considered fixed here) then this value is the number of bytes that should be read in, otherwise it is the number of entities that should be read in.
+*** '''# end''': The address to stop reading at.
+**** If this ''is not'' combined with a size unit and the type given ''does not'' have a fixed size this will read until the given address and take that as the size.
+**** If this ''is not'' combined with a size unit and the type given ''does'' have a fixed size OR if this ''is'' combined with a size unit and the type given ''does not'' have a fixed size this will pull in elements until it runs out of space. If it does not exactly reach the end, a warning should be generated.
+*** '''expand''': Works like '''# end''' but uses the following entity's offset as the end point. If the following entity does not have an offset, an error should be generated.
+** Offset: Defines when this entity begins. Data that is skipped over is ignored when serializing.
+** endian, sign, padding, and align can specify these specifically for this data point. Irrelevant entries (such as sign for a ''string'') should be ignored or possibly generate a low priority warning. If these are not defined it will use what's defined in the struct.
+
+The data struct should be able to export any reasonable object notation syntax. Definitely static RPL and JSON. It should also be capable of exporting bin type, which is essentially a pass-through.
+
+If an entity is used by another export as a value that will be imported then this entity should not be exported in the object notation. For instance, if a following entity uses it as its size or if a ''graphics'' struct uses it as its width.
 
 = Testing library =
 Implements types and whatnot that are really only useful for testing the implementation.
