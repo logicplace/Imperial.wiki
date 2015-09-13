@@ -503,10 +503,10 @@ Most value types are also serializable types but when declared syntactically or 
 All serializable types must define the following keys:
 * base: See Binary Order, Text Order, and Bin and Text sections for more information.
 * size: Packed size of the struct. Generally determined by the struct itself and will not be set manually. Only used in binary contexts.
-* end: The address following the end of this struct. Only used in binary contexts. It has the following behavior with regard to reflection:
+* end: The absolute address following the end of this struct. Only used in binary contexts. It has the following behavior with regard to reflection:
 ** If ''end'' is set explicitly then it must: generate an error if it comes before ''base''; not reflect ''size''
 ** Otherwise it must reflect ''base'' and ''size'' such that ''end'' = ''base'' + ''size''
-*** This does imply that one may declare ''end'' and ''size'' instead of ''base''
+*** This does imply that one may declare ''end'' and ''size'' instead of ''base''.
 * file: Filename. See Hierarchy, ''file'' key section for more details. Default: struct name
 * ext: File extension to use if the filename does not provide one. Default: defined by struct's type
 * transport: Whether or not to import and/or export this struct. Note that it may be imported or unserialized to a suspended state as needed but must not export or serialize it if it's not supposed to. Value may be (case insensitive):
@@ -704,8 +704,6 @@ Note that although it stores values in its keys as syntactic types, they must be
 These are structures that must be implemented by the standard library. They should be implemented such that one can import all of the by importing "std" or one may import specific ones by importing "std.TYPE"
 
 TODO: Generic data types: ''asm'', ''markup'', ''model'', ''sound''
-
-TODO: Binary contexts: ''compression'', ''encryption'', ''base64'', ''bin''
 
 TODO: Text contexts, object notation: ''xml'', ''json'', ''yaml'', ''rpl''
 
