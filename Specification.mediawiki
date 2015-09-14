@@ -228,8 +228,6 @@ The basic binary container type is ''bin''. This is the type that the root impli
 
 However, there is no basic textual container. Rather, there is a generic textual container called ''markup''. See the ''markup'' section in Standard Structures for more information.
 
-There is a basic ''context'' type which allows you to define a key, ''context'', that refers to (or defines in-line) the relevant context. Using this type should not be encouraged and considered generally bad practice, however, it may be useful in some cases.
-
 There are other binary containers that will generally deal with encryption and compression schemes. Whereas textual containers will generally deal with parsing object markup languages.
 
 Containers have the ability to accept any struct as a substruct. All substructs within this container and all descendants therein regard the nearest parent container as if it were the root in terms of addressing (however, bubbling up key fetches and parental addressing must still be possible).
@@ -751,6 +749,10 @@ ReadDir is a string type that deals with reading direction. At least for now it 
 ''readdir'' must define the following keys:
 * From value type: data
 
+When retrieved, it must return the same string that was written.
+
+When stringified, it must return the relevant long form in all caps.
+
 When defined/set, it must accept a string of either the long or the short forms, listed below (case insensitive):
 * Long forms: '''LRUD''', '''LRDU''', '''RLUD''', '''RLDU''', '''UDLR''', '''UDRL''', '''DULR''', '''DURL'''
 * Short forms: '''LU''', '''LD''', '''RU''', '''RD''', '''UL''', '''UR''', '''DL''', '''DR'''
@@ -761,9 +763,36 @@ These values mean, using LRUD as an example: Left -> Right, Up -> Down
 
 You can find an image of DULR in the "How does it work?" section.
 
-When retrieved, it must return the same string that was written.
+These forms may be followed by a "/" (with optional surrounding whitespace) and a cycle length, indefinitely. A cycle is a progression through the given length at which point it will be moved that number of spaces past the origin in the direction opposite of the primary direction. It can be thought of as one dimensional tiling. An example using UDLR/8, the reading direction for the Adventure Vision's graphics:
+<pre>Given a 2x16 image reading UDLR/8, the pixels are placed in this order (where the numbers represent their index in the linear binary data):
+   C0 C1
+    * <--- If this were taller, 16-23 would go here.
+R0  8 24
+R1  9 25
+R2 10 26
+R3 11 27
+R4 12 28
+R5 13 29
+R6 14 30
+R7 15 31
+R8  0 16
+R9  1 17
+Ra  2 18
+Rb  3 19
+Rc  4 20
+Rd  5 21
+Re  6 22
+Rf  7 23</pre>
 
-When stringified, it must return the relevant long form in all caps.
+If the square's relevant dimension is not a multiple of the cycle length an error should be generated.
+
+Having multiple cycles works similarly but each subsequent cycle counts the previous cycle's iterations against its length. For example:
+<pre>An 8x2 square reading LRUD/2/2:
+   C0 C1 C2 C3 C4 C5 C6 C7
+R0  2  3  0  1  6  7  4  5 * <- If this were wider, 10-11:8-9 would go here
+R1 10 11  8  9 14 15 12 13</pre>
+
+This is because the writer starts at (2, 0) reads in two entries which completes one step of the first cycle. Then it skips back in the opposite direction (that is, RL) and reads in the next two to complete the second step of the first cycle. This triggers the second cycle, which reverses the first cycle's direction (from RL back to LR) and jumps ahead to the next position at (6, 0) and reads the next two, etc. 
 
 == ''map'' ==
 This is a struct that translates (maps) serialized (packed) encodings into useful values. A struct of this type may be referenced by, for instance, ''string''.''encoding'' or as the type in one of ''data'''s keys.
@@ -840,9 +869,52 @@ Transformations must work like this:
 
 When dealing with images one must pay special care to color support of the target formats. Notably color depth, if alpha is allowed, and palette (both space and available colors). If an image is imported that contains more colors than the depth allows or that contains colors than the palette does not have, [http://colormine.org/delta-e-calculator Delta-E] calculations should be used to find the nearest neighbors and a single warning per image file should be printed (note that multiple structs may point to one image file). If the import is allowed to fill a palette on its own, it may be limited to a certain length, in which case it should degrade the image as little as possible to achieve the desired palette size.
 
-TODO: ''graphic'', ''color'', ''pixel''
+TODO: ''pixel'', ''composite''
 
-== ''context'' ==
+== ''graphic'' ==
+This is the generic struct for describing graphics data. It should be able to handle most graphical formats on its own but of course a library implementation for common formats is much faster (in terms of processing speed) and easier to read and write.
+
+''graphic'' must implement the following additional keys:
+* read: See ''readdir'' type for details.
+* pixel: A pixel format or a list of pixel formats. See ''pixel'' type for details.
+** Reading begins be reading the first pixel in the first pixel format and then the second in the second format, etc. When it reaches the end of the format list it will continue from the beginning of the list. For instance, if there are two formats, the third pixel will be read with the first format.
+* palette: A list of colors in the palette. See ''color'' for more information. Using '''i''' in the pixel format will index against this palette. The first entry in this list is indexed by 0. If no palette is defined but '''i''' is used, an error should be generated.
+* data: A two-dimensional list of colors representing the pixels such that a color can be retrieved with <nowiki>''data''[x][y]</nowiki>
+* rows: Since <nowiki>''data''[x]</nowiki> returns a whole column, this is the way to return a whole row: <nowiki>''data''[y]</nowiki>. Reflects ''data''.
+* Channel access: Access to a specific channel and therefore is a list of numbers representing intensities rather than colors. Accessed in the same way as ''data''. Reflects ''data''. Possible channels: red, blue, green, hue, saturation, lightness, alpha.
+
+== ''color'' ==
+This is a value type that represents a color. It should be able to at least support 24-bit color plus alpha.
+
+''color'' must implement the following keys:
+* From value: data
+* depth: Color depth per channel. Default: 256. Reflects ''size'' of each number used to represent a color value.
+* One may access colors directly with the following keys: red, blue, green, hue, saturation, lightness, alpha.
+
+When defined/set, it must accept either a number of the form $aaRRBBGG (where aa is most solid at 0, see ''pixel''), a list of the form <nowiki>[red, blue, green, alpha]</nowiki> (alpha is optional (default: 100%), in this case it is most transparent at 0), or a case insensitive string referencing a predefined color.
+
+Colors that must be supported:
+* black: [0, 0, 0, 100%]
+* white: [100%, 100%, 100%, 100%]
+* red: [100%, 0, 0, 100%]
+* blue: [0, 100%, 0, 100%]
+* green: [0, 0, 100%, 100%]
+* yellow: [100%, 100%, 0, 100%]
+* magenta: [100%, 0, 100%, 100%]
+* pink: [100%, 0, 100%, 100%]
+* cyan: [0, 100%, 100%, 100%]
+* gray or grey: [65%, 65%, 65%, 100%]
+* transparent: [0, 0, 0, 0]
+
+Note that these are meant to be percentages of the ''depth''.
+
+When retrieved as a list, it should return the [red, blue, green, alpha] form even if alpha was not originally set.
+
+It should not be retrievable as a number.
+
+When stringified, if there is a predefined color name for it, it should use it. If the ''depth'' is 256, it should write the number form. Otherwise, it should write the list form.
+
+This should ideally keep track of the highest resolution of the color that it knows. For instance, if an image is imported as 24-bit color but changed to 16-bit color, it should keep track of the 24-bit color values (until written to) and only scale down as the return value for retrievals. It could possibly do this by storing percentages.
 
 == Binary Contexts ==
 Provide a container for binary data. Substructs are rebased within this context such that addressing $00000000:b refers to the top of the contained binary data and not the top of the requested file.
@@ -896,9 +968,9 @@ Deals with encrypted data. Decrypts when unserializing and encrypts when seriali
 ''encryption'' must implement the following additional keys:
 * algo: Name of the algorithm to use, case insensitive. Required.
 ** Algos that must be implemented: '''xor''', [https://en.wikipedia.org/wiki/Advanced_Encryption_Standard aes]
-* key: Key used for synchronous encryption.
-* pubkey or decrypt: Key used for asynchronous decryption.
-* pem, pemkey, or encrypt: Key used for asynchronous encryption.
+* key: Key used for symmetric encryption.
+* pem or pemkey or decrypt: Key used for asymmetric decryption.
+* pubkey or encrypt: Key used for asymmetric encryption.
 
 Additional algorithms should be able to be registered by libraries.
 
