@@ -116,7 +116,7 @@ There are three basic types: string, numbers, and lists. All values should be ab
 
 Interpreted types are those formations which are syntactic sugar for basic types, such as hexnums to numbers or ranges to lists. Not all seemingly custom syntaxes are such, though, and are rather conventions for types such as a + prefix for a ''math'' value which is only a literal with concern to syntax.
 
-Structs are given more complex types (though one can also define structs of the basic types). These are given explicit types as opposed to having syntactical designations (see struct syntax for more details). These types define what keys are available, what their types are, what their valid values are (if restricted), what their default value is (or the fact that it's required), what substructs are valid, and if it is serializable: how to un/serialize this struct (bin <-> internal), and how to export/import (internal <-> exports) the structure to usable/standard file types.
+Structs are given more complex types (though one can also define structs of the basic types). These are given explicit types as opposed to having syntactical designations (see struct syntax for more details). These types define what keys are available, what their types are, what their valid values are (if restricted), what their default value is (or the fact that it's required), what substructs are valid, and if it is serializable: how to un/serialize this struct (bin &lt;-&gt; internal), and how to export/import (internal &lt;-&gt; exports) the structure to usable/standard file types.
 
 As stated keys define what their valid types are. They can accept more than one type. However, when they're offered a type they're not expecting, a conversion must be attempted. Type dominance order should be specified by what declares the key type. This is the order that should be attempted for conversion, such that if the most dominant type is invalid it will try the next and so on. ''Dominantly expects'' means that the following type has the highest priority of the non-failing types.
 
@@ -744,7 +744,7 @@ When set, it must set the given a number that represents the result of the equat
 When retrieved as a number, it must return the result of the equation.
 
 == ''readdir'' ==
-ReadDir is a string type that deals with reading direction. At least for now it only describes 1D <-> 2D transformations.
+ReadDir is a string type that deals with reading direction. At least for now it only describes 1D &lt;-&gt; 2D transformations.
 
 ''readdir'' must define the following keys:
 * From value type: data
