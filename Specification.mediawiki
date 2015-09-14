@@ -789,8 +789,8 @@ If the square's relevant dimension is not a multiple of the cycle length an erro
 Having multiple cycles works similarly but each subsequent cycle counts the previous cycle's iterations against its length. For example:
 <pre>An 8x2 square reading LRUD/2/2:
    C0 C1 C2 C3 C4 C5 C6 C7
-R0  2  3  0  1  6  7  4  5 * <- If this were wider, 10-11:8-9 would go here
-R1 10 11  8  9 14 15 12 13</pre>
+R0  2  3  0  1  6  7  4  5 * <- If this were wider,
+R1 10 11  8  9 14 15 12 13      10-11:8-9 would go here.</pre>
 
 This is because the writer starts at (2, 0) reads in two entries which completes one step of the first cycle. Then it skips back in the opposite direction (that is, RL) and reads in the next two to complete the second step of the first cycle. This triggers the second cycle, which reverses the first cycle's direction (from RL back to LR) and jumps ahead to the next position at (6, 0) and reads the next two, etc. 
 
