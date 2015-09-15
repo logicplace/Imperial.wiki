@@ -701,7 +701,7 @@ Note that although it stores values in its keys as syntactic types, they must be
 = Standard Structures =
 These are structures that must be implemented by the standard library. They should be implemented such that one can import all of the by importing "std" or one may import specific ones by importing "std.TYPE"
 
-TODO: Generic data types: ''asm'', ''markup'', ''model'', ''sound''
+TODO: Generic data types: ''asm'', ''markup'', ''model'', ''sound'', ''composite''
 
 TODO: Text contexts, object notation: ''xml'', ''json'', ''yaml'', ''rpl''
 
@@ -869,8 +869,6 @@ Transformations must work like this:
 
 When dealing with images one must pay special care to color support of the target formats. Notably color depth, if alpha is allowed, and palette (both space and available colors). If an image is imported that contains more colors than the depth allows or that contains colors than the palette does not have, [http://colormine.org/delta-e-calculator Delta-E] calculations should be used to find the nearest neighbors and a single warning per image file should be printed (note that multiple structs may point to one image file). If the import is allowed to fill a palette on its own, it may be limited to a certain length, in which case it should degrade the image as little as possible to achieve the desired palette size.
 
-TODO: ''composite''
-
 === ''graphic'' ===
 This is the generic struct for describing graphics data. It should be able to handle most graphical formats on its own but of course a library implementation for common formats is much faster (in terms of processing speed) and easier to read and write.
 
@@ -1026,6 +1024,8 @@ Encode or decode a base64 block. Decodes when unserializing and encodes when ser
 = Testing library =
 Implements types and whatnot that are really only useful for testing the implementation.
 
+TODO: ''echo''
+
 == ''iostatic'' ==
 This is much like ''static'' except that it offers static data that differs based on whether the RPL is being used for importing or exporting. This should mainly only be used for testing purposes.
 
@@ -1034,3 +1034,18 @@ When defined, keys take a two element lists of the form: <nowiki>[value when imp
 Setting is undefined.
 
 When retrieved, the appropriate value must be returned. If it is not explicit whether the user is importing or exporting, the system should generate an error as the user should not be using this struct in such cases.
+
+= Non-standard Structures =
+Other structures that are their own libraries rather than part of std but aren't console-specific.
+
+== ''table'' ==
+Provides a queryable database-like context for structures with header specifications contained in the binary (ie. ones that are not static such that they cannot be represented in a ''data'' struct). Allows author to read cell entries as a ''format'' (see ''data'') type linked to through this header. That is, the header read from the binary indicates a column's type by an index, then when attempting to read the cell in that column the ''table'' struct selects the linked type by using the given type index for that column. Table formats which define datatypes per cell instead of per column are not suited for this struct.
+
+Without substructs this can be exported in a table-compatible format (csv or any object format). Substructs may query (via ''base'') with an SQL-like syntax.
+
+TODO
+
+== ''archive'' ==
+Provides a binary context for a collection of files. Basally, it takes a collection filenames and offsets and allows substructs to select a file entry by name (via ''base'') to work with.
+
+TODO
