@@ -206,9 +206,9 @@ When asking for the end of a split binary struct, that struct should return the 
 === Text order ===
 When dealing with a textual context (see more in Text and Bin section), the ''base'' key (though still using the ''address'' type) takes a string or a string and an indicator of relativity.
 
-The string used is generally a selector of some sort, however its format differs based on the type of container. The syntax will be specified in the section for the container itself. The indicator of relativity can differ based on context as well, and may not always be available, but will generally either refer to the root of the context or the
+The string used is generally a selector of some sort, however its format differs based on the type of container. The syntax will be specified in the section for the container itself. The indicator of relativity can differ based on context as well, and one may not always be available. 
 
-When retrieved, if this address is relative to the root, it should return the selector as-is. If it was relative to the parent, it should concatenate the relevant selectors as appropriate for the format and return that in order to provide an absolute selector. This sort of concept could be applied to other forms of relativity as well, such as sibling relativity (eg. in CSS, combining relevant selectors with " + ").
+When retrieved, if this address is relative to the root, it should return the selector as-is. If it was relative to the parent, it should concatenate the relevant selectors as appropriate for the format and return that in order to provide an absolute selector. This sort of concept could be applied to forms of relativity besides descendants as well, such as sibling relativity (eg. in CSS, combining relevant selectors with " + ").
 
 == Internationalization ==
 RPL should support any reasonable script and language. Unreasonable scripts refers to only really archaic or constructed ones with unreasonable demands. For instance, Lojban's quotations may be unfeasible and it is not given much priority since it is not a natural language.
@@ -333,7 +333,7 @@ Keys represent a single key-value pair.
 The basic form is:
 <pre>key WS* ":" WS* value ("," | EOL)</pre>
 
-''key'' has three syntactically valid forms, depending on context. The most common form is simple form. Otherwise it may also be a quoted string or a number (or hexnum) if the struct type allows these. These forms my be referred to as strkeys and numkeys. Each of these forms are considered distinct even if they seem to contain the same value (of course strkeys that only use different quote forms are considered the same keyname).
+''key'' has three syntactically valid forms, depending on context. The most common form is simple form. Otherwise it may also be a quoted string or a number (or hexnum) if the struct type allows these. These forms may be referred to as strkeys and numkeys. Each of these forms are considered distinct even if they seem to contain the same value (of course strkeys that only use different quote forms are considered the same keyname).
 
 ''value'' has the form:
 <pre>(keystruct | (list | string | literal | number | hexnum | range | reference) [concat \1]*)</pre>
@@ -877,8 +877,8 @@ This is the generic struct for describing graphics data. It should be able to ha
 * pixel: A pixel format or a list of pixel formats. See ''pixel'' type for details.
 ** Reading begins be reading the first pixel in the first pixel format and then the second in the second format, etc. When it reaches the end of the format list it will continue from the beginning of the list. For instance, if there are two formats, the third pixel will be read with the first format.
 * palette: A list of colors in the palette. See ''color'' for more information. Using '''i''' in the pixel format will index against this palette. The first entry in this list is indexed by 0. If no palette is defined but '''i''' is used, an error should be generated.
-* data: A two-dimensional list of colors representing the pixels such that a color can be retrieved with <nowiki>''data''[x][y]</nowiki>
-* rows: Since <nowiki>''data''[x]</nowiki> returns a whole column, this is the way to return a whole row: <nowiki>''data''[y]</nowiki>. Reflects ''data''.
+* data: A two-dimensional list of colors representing the pixels such that a color can be retrieved with ''data''<nowiki>[x][y]</nowiki>
+* rows: Since ''data''<nowiki>[x]</nowiki> returns a whole column, this is the way to return a whole row: ''data''<nowiki>[y]</nowiki>. Reflects ''data''.
 * Channel access: Access to a specific channel and therefore is a list of numbers representing intensities rather than colors. Accessed in the same way as ''data''. Reflects ''data''. Possible channels: red, blue, green, hue, saturation, lightness, alpha.
 
 === ''color'' ===
@@ -892,21 +892,21 @@ This is a value type that represents a color. It should be able to at least supp
 When defined/set, it must accept either a number of the form $aaRRBBGG (where aa is most solid at 0, see ''pixel''), a list of the form <nowiki>[red, blue, green, alpha]</nowiki> (alpha is optional (default: 100%), in this case it is most transparent at 0), or a case insensitive string referencing a predefined color.
 
 Colors that must be supported:
-* black: [0, 0, 0, 100%]
-* white: [100%, 100%, 100%, 100%]
-* red: [100%, 0, 0, 100%]
-* blue: [0, 100%, 0, 100%]
-* green: [0, 0, 100%, 100%]
-* yellow: [100%, 100%, 0, 100%]
-* magenta: [100%, 0, 100%, 100%]
-* pink: [100%, 0, 100%, 100%]
-* cyan: [0, 100%, 100%, 100%]
-* gray or grey: [65%, 65%, 65%, 100%]
-* transparent: [0, 0, 0, 0]
+* black: <nowiki>[0, 0, 0, 100%]</nowiki>
+* white: <nowiki>[100%, 100%, 100%, 100%]</nowiki>
+* red: <nowiki>[100%, 0, 0, 100%]</nowiki>
+* blue: <nowiki>[0, 100%, 0, 100%]</nowiki>
+* green: <nowiki>[0, 0, 100%, 100%]</nowiki>
+* yellow: <nowiki>[100%, 100%, 0, 100%]</nowiki>
+* magenta: <nowiki>[100%, 0, 100%, 100%]</nowiki>
+* pink: <nowiki>[100%, 0, 100%, 100%]</nowiki>
+* cyan: <nowiki>[0, 100%, 100%, 100%]</nowiki>
+* gray or grey: <nowiki>[65%, 65%, 65%, 100%]</nowiki>
+* transparent: <nowiki>[0, 0, 0, 0]</nowiki>
 
 Note that these are meant to be percentages of the ''depth''.
 
-When retrieved as a list, it should return the [red, blue, green, alpha] form even if alpha was not originally set.
+When retrieved as a list, it should return the <nowiki>[red, blue, green, alpha]</nowiki> form even if alpha was not originally set.
 
 It should not be retrievable as a number.
 
@@ -990,7 +990,7 @@ or possibly in the form such that every two bytes are clustered together, like t
 `3a3b 3c3d 3e3f 4041  4243 4445 4647 4849` # :;<=>?@A BCDEFGHI
 `4a4b 4c4d 4e4f 5051  5253 54`             # JKLMNOPQ RST</pre>
 
-Clustering, comments, and trailing comma may be pretty printing options.
+Clustering, comments, and trailing comma (when unnecessary) may be pretty printing options.
 
 When parsing, it should accept a string of multiple 2-character hexadecimal numbers representing bytes, ignoring spaces.
 
@@ -999,7 +999,7 @@ Deals with compressed data. Decompresses when unserializing and compresses when 
 
 ''compression'' must implement the following additional keys:
 * algo: Name of the algorithm to use, case insensitive. May take a list to disambiguate subtypes (?). Required.
-** Algorithms that must be implemented: [https://en.wikipedia.org/wiki/Zip_(file_format)#Compression_methods zip], [https://en.wikipedia.org/wiki/LHA_(file_format) lha], [https://en.wikipedia.org/wiki/LZX_(algorithm) lzx]
+** Algorithms that must be implemented: [https://en.wikipedia.org/wiki/Zip_(file_format)#Compression_methods zip], lzh/huffman/idk??
 
 Additional algorithms should be able to be registered by libraries.
 
