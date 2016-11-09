@@ -1,4 +1,5 @@
 == Basic Structures
+
 These structures are what's basally necessary for RPL to function.
 
 * [[RPL|Specification-Basic-RPL]]
