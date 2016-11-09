@@ -4,7 +4,7 @@ The "header" struct of a RPL file. Defines imported libraries, transcluded RPL f
 **RPL** must implement the keys:
 * lib: String of one library name, or a list of multiple library names, to be imported for use.
 * include: String of one RPL filename, or a list of multiple filenames, to be included **at this point**.
-** Inclusion should work by first checking the CWD or the executing file's directory (if the path contains a slash prefix (see [[path|Specification-Basic-string-path]])) and then any other folders indicated by the user or the environment.
+** Inclusion should work by first checking the CWD or the executing file's directory (if the path contains a slash prefix (see [[path|Specification-Basic-Strings#path]])) and then any other folders indicated by the user or the environment.
 * help: Provides the help string for the file that should say what the file is for and how it can be used. This may be a single string or the first string of a list. Every other entry is a two entry list of the form [Command line definition, Help information for this definition].
 ** It may be possible to do this with a keystruct too.
 
