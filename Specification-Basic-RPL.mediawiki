@@ -8,5 +8,5 @@ The "header" struct of a RPL file. Defines imported libraries, transcluded RPL f
 * help: Provides the help string for the file that should say what the file is for and how it can be used. This may be a single string or the first string of a list. Every other entry is a two entry list of the form [Command line definition, Help information for this definition].
 ** It may be possible to do this with a keystruct too.
 
-This struct is sort of meant as the header of a RPL file. It is one of two types that uses all uppercase letters and no future types may use such a form. The other is [[ROM|Specification-Basic-ROM]].
+This struct is sort of meant as the header of a RPL file. It is one of two types that uses all uppercase letters and no future types may use such a form. The other is [[Specification-Basic-ROM|ROM]].
 
